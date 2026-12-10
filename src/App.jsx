@@ -1,121 +1,107 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, PackageCheck, Utensils, UsersRound } from 'lucide-react'
+import { translations } from './lib/translations.js'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const copy = translations.en
 
+const stepIcons = [Utensils, HandHeart, UsersRound]
+
+function Brand({ footer = false }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <a className={`brand${footer ? ' brand-footer' : ''}`} href="#home" aria-label={copy.brand}>
+      <span className="brand-mark" aria-hidden="true"><Leaf size={19} strokeWidth={2.4} /></span>
+      <span>{copy.brand}</span>
+    </a>
+  )
+}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+function App() {
+  return (
+    <div className="site-shell" id="home">
+      <header className="site-header">
+        <div className="header-inner">
+          <Brand />
+          <nav className="main-nav" aria-label={copy.navLabel}>
+            <a href="#how-it-works">{copy.nav.how}</a>
+            <a href="#our-purpose">{copy.nav.why}</a>
+            <a href="#community">{copy.nav.community}</a>
+          </nav>
+          <a className="header-cta" href="#get-involved">{copy.nav.join}<ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <main>
+        <section className="hero-section" aria-labelledby="hero-title">
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <p className="eyebrow"><span className="eyebrow-dot" />{copy.hero.eyebrow}</p>
+              <h1 id="hero-title">{copy.hero.title}<span>{copy.hero.titleAccent}</span></h1>
+              <p className="hero-description">{copy.hero.description}</p>
+              <div className="hero-actions">
+                <a className="button button-primary" href="#get-involved">{copy.hero.primary}<ArrowUpRight size={18} aria-hidden="true" /></a>
+                <a className="button button-secondary" href="#how-it-works">{copy.hero.secondary}<ArrowDown size={17} aria-hidden="true" /></a>
+              </div>
+              <div className="hero-note"><span className="note-icon"><MapPin size={16} aria-hidden="true" /></span>{copy.hero.note}</div>
+            </div>
+
+            <div className="hero-art" aria-label={copy.art.label} role="img">
+              <div className="art-orbit orbit-one" />
+              <div className="art-orbit orbit-two" />
+              <div className="art-sun" />
+              <div className="art-card art-donor"><span className="art-icon icon-coral"><Utensils size={20} aria-hidden="true" /></span><span><b>{copy.art.donor}</b><small>{copy.art.donorCaption}</small></span><span className="art-status">{copy.art.ready}</span></div>
+              <div className="art-bridge"><span /><span /><span /><span /><span /></div>
+              <div className="art-card art-charity"><span className="art-icon icon-green"><HandHeart size={21} aria-hidden="true" /></span><span><b>{copy.art.charity}</b><small>{copy.art.charityCaption}</small></span><PackageCheck className="art-check" size={20} aria-hidden="true" /></div>
+              <div className="art-tag">{copy.art.tag}</div>
+              <div className="art-ground" />
+            </div>
+          </div>
+          <div className="hero-bottom"><span>{copy.hero.bottom}</span><span className="bottom-line" /></div>
+        </section>
+
+        <section className="intro-section" id="our-purpose">
+          <div className="section-heading">
+            <p className="eyebrow eyebrow-green">{copy.intro.eyebrow}</p>
+            <h2>{copy.intro.title}</h2>
+          </div>
+          <div className="intro-body">
+            <p>{copy.intro.body}</p>
+            <a className="text-link" href="#how-it-works">{copy.intro.link}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        </section>
+
+        <section className="steps-section" id="how-it-works">
+          <div className="steps-heading">
+            <div><p className="eyebrow eyebrow-green">{copy.steps.eyebrow}</p><h2>{copy.steps.title}</h2></div>
+            <p>{copy.steps.description}</p>
+          </div>
+          <div className="steps-grid">
+            {copy.steps.items.map((step, index) => {
+              const Icon = stepIcons[index]
+              return <article className="step-card" key={step.title}>
+                <div className="step-top"><span className="step-number">0{index + 1}</span><span className="step-icon"><Icon size={21} aria-hidden="true" /></span></div>
+                <h3>{step.title}</h3><p>{step.description}</p>
+              </article>
+            })}
+          </div>
+        </section>
+
+        <section className="community-section" id="community">
+          <div className="community-mark"><HandHeart size={25} aria-hidden="true" /></div>
+          <div><p className="eyebrow">{copy.community.eyebrow}</p><h2>{copy.community.title}</h2><p>{copy.community.description}</p></div>
+          <a className="button button-light" href="#get-involved">{copy.community.action}<ArrowUpRight size={17} aria-hidden="true" /></a>
+        </section>
+
+        <section className="involved-section" id="get-involved">
+          <div><p className="eyebrow eyebrow-green">{copy.involved.eyebrow}</p><h2>{copy.involved.title}</h2><p>{copy.involved.description}</p></div>
+          <div className="involved-actions"><a className="button button-primary" href="#community">{copy.involved.donor}<ArrowUpRight size={18} aria-hidden="true" /></a><a className="button button-secondary" href="#community">{copy.involved.charity}<ArrowUpRight size={18} aria-hidden="true" /></a></div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="footer-main"><Brand footer /><p>{copy.footer.tagline}</p><a href="#home" className="back-top">{copy.footer.top}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
+        <div className="footer-bottom"><span>© {copy.brand}</span><span>{copy.footer.note}</span></div>
+      </footer>
+    </div>
   )
 }
 
