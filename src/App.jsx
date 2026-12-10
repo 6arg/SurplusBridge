@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, Moon, PackageCheck, Sun, Utensils, UsersRound } from 'lucide-react'
 import { translations } from './lib/translations.js'
 import './App.css'
 
 const stepIcons = [Utensils, HandHeart, UsersRound]
+const HeroScene = lazy(() => new Promise((resolve) => {
+  const loadScene = () => import('./HeroScene.jsx').then(resolve)
+  if ('requestIdleCallback' in window) window.requestIdleCallback(loadScene, { timeout: 2500 })
+  else window.setTimeout(loadScene, 900)
+}))
 
 function Brand({ footer = false, brandLabel }) {
   return (
@@ -40,6 +45,27 @@ function App() {
     document.documentElement.dataset.theme = theme
   }, [language, theme])
 
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return
+
+    const elements = document.querySelectorAll('[data-reveal]')
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' })
+
+    elements.forEach((element) => {
+      element.classList.add('reveal-ready')
+      observer.observe(element)
+    })
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="site-shell" id="home" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <header className="site-header">
@@ -68,7 +94,7 @@ function App() {
       <main>
         <section className="hero-section" aria-labelledby="hero-title">
           <div className="hero-inner">
-            <div className="hero-copy">
+            <div className="hero-copy" data-reveal>
               <p className="eyebrow"><span className="eyebrow-dot" />{copy.hero.eyebrow}</p>
               <h1 id="hero-title">{copy.hero.title}<span>{copy.hero.titleAccent}</span></h1>
               <p className="hero-description">{copy.hero.description}</p>
@@ -79,7 +105,8 @@ function App() {
               <div className="hero-note"><span className="note-icon"><MapPin size={16} aria-hidden="true" /></span>{copy.hero.note}</div>
             </div>
 
-            <div className="hero-art" aria-label={copy.art.label} role="img">
+            <div className="hero-art" aria-label={copy.art.label} role="img" data-reveal>
+              <Suspense fallback={<div className="hero-scene scene-fallback" />}><HeroScene /></Suspense>
               <div className="art-orbit orbit-one" />
               <div className="art-orbit orbit-two" />
               <div className="art-sun" />
@@ -94,25 +121,25 @@ function App() {
         </section>
 
         <section className="intro-section" id="our-purpose">
-          <div className="section-heading">
+          <div className="section-heading" data-reveal>
             <p className="eyebrow eyebrow-green">{copy.intro.eyebrow}</p>
             <h2>{copy.intro.title}</h2>
           </div>
-          <div className="intro-body">
+          <div className="intro-body" data-reveal>
             <p>{copy.intro.body}</p>
             <a className="text-link" href="#how-it-works">{copy.intro.link}<ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
         </section>
 
         <section className="steps-section" id="how-it-works">
-          <div className="steps-heading">
+          <div className="steps-heading" data-reveal>
             <div><p className="eyebrow eyebrow-green">{copy.steps.eyebrow}</p><h2>{copy.steps.title}</h2></div>
             <p>{copy.steps.description}</p>
           </div>
           <div className="steps-grid">
             {copy.steps.items.map((step, index) => {
               const Icon = stepIcons[index]
-              return <article className="step-card" key={step.title}>
+              return <article className="step-card" key={step.title} data-reveal>
                 <div className="step-top"><span className="step-number">0{index + 1}</span><span className="step-icon"><Icon size={21} aria-hidden="true" /></span></div>
                 <h3>{step.title}</h3><p>{step.description}</p>
               </article>
@@ -120,13 +147,13 @@ function App() {
           </div>
         </section>
 
-        <section className="community-section" id="community">
+        <section className="community-section" id="community" data-reveal>
           <div className="community-mark"><HandHeart size={25} aria-hidden="true" /></div>
           <div><p className="eyebrow">{copy.community.eyebrow}</p><h2>{copy.community.title}</h2><p>{copy.community.description}</p></div>
           <a className="button button-light" href="#get-involved">{copy.community.action}<ArrowUpRight size={17} aria-hidden="true" /></a>
         </section>
 
-        <section className="involved-section" id="get-involved">
+        <section className="involved-section" id="get-involved" data-reveal>
           <div><p className="eyebrow eyebrow-green">{copy.involved.eyebrow}</p><h2>{copy.involved.title}</h2><p>{copy.involved.description}</p></div>
           <div className="involved-actions"><a className="button button-primary" href="#community">{copy.involved.donor}<ArrowUpRight size={18} aria-hidden="true" /></a><a className="button button-secondary" href="#community">{copy.involved.charity}<ArrowUpRight size={18} aria-hidden="true" /></a></div>
         </section>
