@@ -19,6 +19,18 @@
   --coral: #e98569;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #eaf0e8;
+  background: #101711;
+  --ink: #eaf0e8;
+  --muted: #b5c0b7;
+  --green: #83c49a;
+  --green-dark: #a0d9ad;
+  --cream: #101711;
+  --line: #303d33;
+}
+
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
 body { min-width: 320px; margin: 0; }

@@ -1,32 +1,67 @@
-import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, PackageCheck, Utensils, UsersRound } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, Moon, PackageCheck, Sun, Utensils, UsersRound } from 'lucide-react'
 import { translations } from './lib/translations.js'
 import './App.css'
 
-const copy = translations.en
-
 const stepIcons = [Utensils, HandHeart, UsersRound]
 
-function Brand({ footer = false }) {
+function Brand({ footer = false, brandLabel }) {
   return (
-    <a className={`brand${footer ? ' brand-footer' : ''}`} href="#home" aria-label={copy.brand}>
+    <a className={`brand${footer ? ' brand-footer' : ''}`} href="#home" aria-label={brandLabel}>
       <span className="brand-mark" aria-hidden="true"><Leaf size={19} strokeWidth={2.4} /></span>
-      <span>{copy.brand}</span>
+      <span>{brandLabel}</span>
     </a>
   )
 }
 
 function App() {
+  const [language, setLanguage] = useState(() => {
+    const savedLanguage = window.localStorage.getItem('surplusbridge-language')
+    return Object.hasOwn(translations, savedLanguage) ? savedLanguage : 'en'
+  })
+  const [theme, setTheme] = useState(() => window.localStorage.getItem('surplusbridge-theme') === 'dark' ? 'dark' : 'light')
+  const copy = translations[language]
+
+  function changeLanguage(event) {
+    const nextLanguage = event.target.value
+    window.localStorage.setItem('surplusbridge-language', nextLanguage)
+    setLanguage(nextLanguage)
+  }
+
+  function toggleTheme() {
+    const nextTheme = theme === 'light' ? 'dark' : 'light'
+    window.localStorage.setItem('surplusbridge-theme', nextTheme)
+    setTheme(nextTheme)
+  }
+
+  useEffect(() => {
+    document.documentElement.lang = language
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.dataset.theme = theme
+  }, [language, theme])
+
   return (
-    <div className="site-shell" id="home">
+    <div className="site-shell" id="home" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <header className="site-header">
         <div className="header-inner">
-          <Brand />
+          <Brand brandLabel={copy.brand} />
           <nav className="main-nav" aria-label={copy.navLabel}>
             <a href="#how-it-works">{copy.nav.how}</a>
             <a href="#our-purpose">{copy.nav.why}</a>
             <a href="#community">{copy.nav.community}</a>
           </nav>
           <a className="header-cta" href="#get-involved">{copy.nav.join}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          <div className="appearance-controls">
+            <label className="sr-only" htmlFor="language-select">{copy.controls.languageLabel}</label>
+            <select id="language-select" value={language} onChange={changeLanguage} aria-label={copy.controls.languageLabel}>
+              <option value="en">{copy.controls.languages.en}</option>
+              <option value="ar">{copy.controls.languages.ar}</option>
+              <option value="fr">{copy.controls.languages.fr}</option>
+            </select>
+            <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={copy.controls.themeLabel} title={copy.controls.themeLabel}>
+              {theme === 'light' ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -98,7 +133,7 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <div className="footer-main"><Brand footer /><p>{copy.footer.tagline}</p><a href="#home" className="back-top">{copy.footer.top}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
+        <div className="footer-main"><Brand footer brandLabel={copy.brand} /><p>{copy.footer.tagline}</p><a href="#home" className="back-top">{copy.footer.top}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
         <div className="footer-bottom"><span>© {copy.brand}</span><span>{copy.footer.note}</span></div>
       </footer>
     </div>

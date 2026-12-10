@@ -2,6 +2,7 @@ export const translations = {
   en: {
     brand: 'SurplusBridge',
     navLabel: 'Main navigation',
+    controls: { languageLabel: 'Choose language', themeLabel: 'Switch color theme', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
     nav: { how: 'How it works', why: 'Why we exist', community: 'Community', join: 'Get involved' },
     hero: {
       eyebrow: 'Good food deserves a next chapter',
@@ -41,6 +42,7 @@ export const translations = {
   ar: {
     brand: 'SurplusBridge',
     navLabel: 'التنقل الرئيسي',
+    controls: { languageLabel: 'اختر اللغة', themeLabel: 'تبديل المظهر', languages: { en: 'الإنجليزية', ar: 'العربية', fr: 'الفرنسية' } },
     nav: { how: 'كيف تعمل المنصة', why: 'لماذا وُجدنا', community: 'المجتمع', join: 'ساهم معنا' },
     hero: {
       eyebrow: 'الطعام الجيد يستحق فرصة أخرى',
@@ -80,6 +82,7 @@ export const translations = {
   fr: {
     brand: 'SurplusBridge',
     navLabel: 'Navigation principale',
+    controls: { languageLabel: 'Choisir la langue', themeLabel: 'Changer le thème', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
     nav: { how: 'Comment ça marche', why: 'Notre raison d’être', community: 'Communauté', join: 'Participer' },
     hero: {
       eyebrow: 'Les bons aliments méritent une suite',
