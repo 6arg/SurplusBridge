@@ -8,6 +8,14 @@ import './App.css'
 
 const stepIcons = [Utensils, HandHeart, UsersRound]
 const HeroScene = lazy(() => new Promise((resolve) => {
+  const saveData = navigator.connection?.saveData
+  const skipScene = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    || window.matchMedia('(max-width: 640px)').matches
+    || saveData
+  if (skipScene) {
+    resolve({ default: () => null })
+    return
+  }
   const loadScene = () => import('./HeroScene.jsx').then(resolve)
   if ('requestIdleCallback' in window) window.requestIdleCallback(loadScene, { timeout: 2500 })
   else window.setTimeout(loadScene, 900)
