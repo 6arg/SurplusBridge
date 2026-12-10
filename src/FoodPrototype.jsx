@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Apple, CalendarDays, Carrot, CookingPot, Croissant, ImagePlus, MapPin, Pencil, Plus, Search, X } from 'lucide-react'
-import { formatFoodError, getFoodImageUrl, getPreviewOffers, listPublishedFood, savePreviewOffers } from './lib/data.js'
+import {
+  cancelDonation, confirmDonationReceipt, createDonation, createDonationRequest, deleteFoodImage,
+  formatFoodError, getFoodImageUrl, getPreviewOffers, listDonationRequests, listOwnCharityFood,
+  listOwnDonations, listPublishedFood, listSourceDonations, respondToDonationRequest,
+  savePreviewOffers, updateDonation, uploadFoodImage, withdrawDonationRequest,
+} from './lib/data.js'
 import { isSupabaseConfigured } from './lib/supabase.js'
 
 const categoryIcons = { produce: Carrot, bakery: Croissant, prepared: CookingPot, dairy: Apple, pantry: Apple }
@@ -13,6 +18,21 @@ const emptyOffer = {
 function formatDate(value, language) {
   const [year, month, day] = value.split('-').map(Number)
   return new Intl.DateTimeFormat(language, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(year, month - 1, day))
+}
+
+function formatDateTimeInput(value) {
+  if (!value) return ''
+  const date = new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000)
+  return date.toISOString().slice(0, 16)
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [header, encoded] = dataUrl.split(',')
+  const mime = header.match(/data:(.*?);base64/)?.[1] || 'image/webp'
+  const binary = atob(encoded)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return new Blob([bytes], { type: mime })
 }
 
 function FoodCard({ offer, copy, language }) {
@@ -36,9 +56,17 @@ function FoodCard({ offer, copy, language }) {
 }
 
 function OfferForm({ copy, offer, onClose, onSave }) {
-  const [values, setValues] = useState(() => offer ? { ...emptyOffer, ...offer } : { ...emptyOffer })
+  const [values, setValues] = useState(() => offer ? {
+    ...emptyOffer,
+    ...offer,
+    pickup_start: formatDateTimeInput(offer.pickup_start),
+    pickup_end: formatDateTimeInput(offer.pickup_end),
+    imageUrl: offer.imageUrl || getFoodImageUrl(offer.image_path) || '',
+    imageRemoved: false,
+  } : { ...emptyOffer })
   const [imageError, setImageError] = useState('')
   const [saveError, setSaveError] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const labels = copy.form
 
   function update(event) {
@@ -65,10 +93,10 @@ function OfferForm({ copy, offer, onClose, onSave }) {
         canvas.height = Math.round(bitmap.height * scale)
         canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
         bitmap.close()
-        setValues((current) => ({ ...current, imageDataUrl: canvas.toDataURL('image/webp', 0.8) }))
+        setValues((current) => ({ ...current, imageDataUrl: canvas.toDataURL('image/webp', 0.8), imageUrl: '', imageRemoved: false }))
       } else {
         const reader = new FileReader()
-        reader.onload = () => setValues((current) => ({ ...current, imageDataUrl: reader.result }))
+        reader.onload = () => setValues((current) => ({ ...current, imageDataUrl: reader.result, imageUrl: '', imageRemoved: false }))
         reader.onerror = () => setImageError(labels.imageProcessError)
         reader.readAsDataURL(file)
       }
@@ -77,13 +105,16 @@ function OfferForm({ copy, offer, onClose, onSave }) {
     }
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     setSaveError(false)
+    setIsSaving(true)
     try {
-      onSave({ ...values, quantity: Number(values.quantity), id: offer?.id || crypto.randomUUID(), status: offer?.status || 'available' })
+      await onSave({ ...values, quantity: Number(values.quantity), id: offer?.id || crypto.randomUUID(), status: offer?.status || 'available' })
     } catch {
       setSaveError(true)
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -108,17 +139,182 @@ function OfferForm({ copy, offer, onClose, onSave }) {
             <span>{labels.image}</span>
             <label className="image-picker"><ImagePlus size={18} aria-hidden="true" />{labels.chooseImage}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) readImage(file) }} /></label>
             {imageError && <p className="form-error" role="alert">{imageError}</p>}
-            {values.imageDataUrl && <div className="image-preview"><img src={values.imageDataUrl} alt={labels.imagePreview} /><button className="text-button" type="button" onClick={() => setValues((current) => ({ ...current, imageDataUrl: '' }))}>{copy.form.removeImage}</button></div>}
+            {(values.imageDataUrl || values.imageUrl) && <div className="image-preview"><img src={values.imageDataUrl || values.imageUrl} alt={labels.imagePreview} /><button className="text-button" type="button" onClick={() => setValues((current) => ({ ...current, imageDataUrl: '', imageUrl: '', imageRemoved: true }))}>{copy.form.removeImage}</button></div>}
           </div>
           {saveError && <p className="form-error form-field-wide" role="alert">{labels.saveError}</p>}
-          <div className="form-actions form-field-wide"><button className="button button-secondary" type="button" onClick={onClose}>{labels.cancel}</button><button className="button button-primary" type="submit">{labels.save}</button></div>
+          <div className="form-actions form-field-wide"><button className="button button-secondary" type="button" onClick={onClose} disabled={isSaving}>{labels.cancel}</button><button className="button button-primary" type="submit" disabled={isSaving}>{isSaving ? copy.auth.working : labels.save}</button></div>
         </form>
       </section>
     </div>
   )
 }
 
-function FoodPrototype({ copy, language }) {
+function RemoteWorkspace({ copy, language, authState, onFoodChanged }) {
+  const profile = authState.profile || authState.user?.user_metadata || {}
+  const role = profile.role
+  const userId = authState.user.id
+  const [workspace, setWorkspace] = useState(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [busyId, setBusyId] = useState('')
+  const [workflowError, setWorkflowError] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [editingOffer, setEditingOffer] = useState(null)
+  const text = copy.workspace
+
+  useEffect(() => {
+    if (!['donor', 'charity'].includes(role)) return undefined
+    let active = true
+    const loadWorkspace = async () => {
+      try {
+        const requestsPromise = listDonationRequests()
+        if (role === 'donor') {
+          const [donations, requests] = await Promise.all([listOwnDonations(), requestsPromise])
+          if (active) setWorkspace({ donations, requests })
+        } else {
+          const [donations, requests, inventory] = await Promise.all([listSourceDonations(), requestsPromise, listOwnCharityFood()])
+          if (active) setWorkspace({ donations, requests, inventory })
+        }
+      } catch (error) {
+        console.error('Could not load the account workspace:', formatFoodError(error), error)
+        if (active) setLoadFailed(true)
+      }
+    }
+    void loadWorkspace()
+    return () => { active = false }
+  }, [revision, role, userId])
+
+  async function runAction(id, action) {
+    setBusyId(id)
+    setWorkflowError(false)
+    try {
+      await action()
+      setRevision((value) => value + 1)
+      onFoodChanged()
+    } catch (error) {
+      console.error('Could not update the food workflow:', formatFoodError(error), error)
+      setWorkflowError(true)
+    } finally {
+      setBusyId('')
+    }
+  }
+
+  async function saveRemoteOffer(offer) {
+    let uploadedPath = null
+    const previousPath = editingOffer?.image_path || null
+    let imagePath = previousPath
+    try {
+      if (offer.imageDataUrl) {
+        uploadedPath = await uploadFoodImage(userId, dataUrlToBlob(offer.imageDataUrl))
+        imagePath = uploadedPath
+      } else if (offer.imageRemoved) {
+        imagePath = null
+      }
+
+      if (editingOffer) await updateDonation(editingOffer.id, offer, imagePath)
+      else await createDonation({ donorId: userId, donorName: profile.org_name || '', offer, imagePath })
+
+      if (uploadedPath) uploadedPath = null
+      if (previousPath && previousPath !== imagePath) {
+        try { await deleteFoodImage(previousPath) } catch (error) { console.warn('Could not remove the replaced food image:', error) }
+      }
+      setShowForm(false)
+      setEditingOffer(null)
+      setRevision((value) => value + 1)
+      onFoodChanged()
+    } catch (error) {
+      if (uploadedPath) {
+        try { await deleteFoodImage(uploadedPath) } catch (cleanupError) { console.warn('Could not remove the orphaned food image:', cleanupError) }
+      }
+      throw error
+    }
+  }
+
+  const sectionTitle = role === 'donor' ? text.donorWorkspace : text.charityWorkspace
+  if (!['donor', 'charity'].includes(role)) {
+    return <section className="workspace-section" id="preview-workspace"><div className="empty-state"><p>{text.profileMissing}</p></div></section>
+  }
+
+  const donations = workspace?.donations || []
+  const requests = workspace?.requests || []
+  const inventory = (workspace?.inventory || []).map((item) => ({
+    ...item,
+    charityName: item.charity_name,
+    expiryDate: item.expiry_date,
+    imageUrl: getFoodImageUrl(item.image_path),
+  }))
+
+  return (
+    <>
+      <section className="workspace-section remote-workspace" id="preview-workspace" aria-labelledby="remote-workspace-title">
+        <div className="workspace-heading"><div><p className="eyebrow eyebrow-green">{text.eyebrow}</p><h2 id="remote-workspace-title">{sectionTitle}</h2><p>{profile.org_name || text.description}</p></div>{role === 'donor' && <button className="button button-primary" type="button" onClick={() => { setEditingOffer(null); setShowForm(true) }}><Plus size={17} aria-hidden="true" />{text.addOffer}</button>}</div>
+        {workflowError && <p className="workflow-error" role="alert">{text.workflowError}</p>}
+        {loadFailed && <div className="empty-state"><h3>{copy.data.loadErrorTitle}</h3><p>{copy.data.loadError}</p></div>}
+        {!workspace && !loadFailed && <div className="empty-state"><p>{copy.data.loading}</p></div>}
+
+        {workspace && role === 'donor' && <>
+          <div className="workspace-list-heading"><h3>{text.yourOffers}</h3><span>{donations.length}</span></div>
+          <div className="workspace-offers">
+            {donations.length ? donations.map((offer) => <article className="workspace-offer" key={offer.id}>
+              <div className={`workspace-offer-icon category-${offer.category}`}><Carrot size={21} aria-hidden="true" /></div>
+              <div className="workspace-offer-main"><div className="workspace-offer-title"><h4>{offer.title}</h4><span className={`offer-status status-${offer.status}`}>{text[offer.status] || offer.status}</span></div><p>{offer.quantity} {copy.units[offer.unit]} · {copy.categories[offer.category]} · {offer.area}</p></div>
+              <div className="workspace-offer-actions">{offer.status === 'available' && <><button className="text-button" type="button" onClick={() => { setEditingOffer({ ...offer, pickup_address: offer.pickup_location, imageUrl: getFoodImageUrl(offer.image_path) }); setShowForm(true) }}><Pencil size={15} aria-hidden="true" />{text.edit}</button><button className="text-button text-button-danger" type="button" disabled={busyId === offer.id} onClick={() => runAction(offer.id, () => cancelDonation(offer.id))}><X size={15} aria-hidden="true" />{text.cancelOffer}</button></>}</div>
+            </article>) : <div className="empty-state"><h3>{text.noOffers}</h3><p>{text.noOffersDescription}</p></div>}
+          </div>
+          <div className="workspace-list-heading workflow-list-heading"><h3>{text.pickupRequests}</h3><span>{requests.length}</span></div>
+          <div className="workspace-offers">
+            {requests.length ? requests.map((request) => <article className="workflow-request" key={request.id}>
+              <div className="workflow-request-main"><div className="workspace-offer-title"><h4>{request.donations?.title || request.donation_id}</h4><span className={`offer-status status-${request.status}`}>{text[request.status]}</span></div><p>{text.requester}: {request.charity_name}</p></div>
+              {request.status === 'pending' && <div className="workspace-offer-actions"><button className="text-button" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => respondToDonationRequest(request.id, 'accepted'))}>{text.acceptRequest}</button><button className="text-button text-button-danger" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => respondToDonationRequest(request.id, 'declined'))}>{text.declineRequest}</button></div>}
+            </article>) : <div className="empty-state"><p>{text.noPickupRequests}</p></div>}
+          </div>
+        </>}
+
+        {workspace && role === 'charity' && <>
+          <div className="workspace-list-heading"><h3>{text.sourceOffers}</h3><span>{donations.length}</span></div>
+          <div className="workspace-offers">
+            {donations.length ? donations.map((offer) => {
+              const request = requests.find((item) => item.donation_id === offer.id)
+              return <article className="source-offer" key={offer.id}>
+                <div className="source-offer-info"><div className="workspace-offer-title"><h4>{offer.title}</h4><span className="offer-status">{text.available}</span></div><p>{offer.donor_name} · {offer.quantity} {copy.units[offer.unit]} · {copy.categories[offer.category]}</p><p>{text.pickupLocation}: {offer.pickup_location} · {offer.area}</p><p>{text.pickupWindow}: {new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(offer.pickup_start))} – {new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(new Date(offer.pickup_end))}</p></div>
+                <div className="source-offer-action">
+                  {!request && <button className="button button-secondary" type="button" disabled={busyId === offer.id} onClick={() => runAction(offer.id, () => createDonationRequest({ donationId: offer.id, charityId: userId, charityName: profile.org_name || '' }))}>{text.requestPickup}</button>}
+                  {request?.status === 'pending' && <><span className="offer-status status-pending">{text.pending}</span><button className="text-button text-button-danger" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => withdrawDonationRequest(request.id))}>{text.withdrawRequest}</button></>}
+                  {request?.status === 'accepted' && <ReceiptForm offer={offer} copy={copy} busy={busyId === request.id} onSubmit={(quantity) => runAction(request.id, () => confirmDonationReceipt(request.id, quantity))} />}
+                  {request?.status === 'declined' && <span className="offer-status status-declined">{text.declined}</span>}
+                </div>
+              </article>
+            }) : <div className="empty-state"><p>{text.noSourceOffers}</p></div>}
+          </div>
+          <div className="workspace-list-heading workflow-list-heading"><h3>{text.pickupRequests}</h3><span>{requests.length}</span></div>
+          <div className="workspace-offers">{requests.length ? requests.map((request) => <article className="workflow-request" key={request.id}>
+            <div className="workflow-request-main"><div className="workspace-offer-title"><h4>{request.donations?.title || request.donation_id}</h4><span className={`offer-status status-${request.status}`}>{text[request.status]}</span></div><p>{text.pickupLocation}: {request.donations?.pickup_location || ''}</p></div>
+            {request.status === 'accepted' && request.donations?.status === 'coordinating' && <ReceiptForm offer={request.donations} copy={copy} busy={busyId === request.id} onSubmit={(quantity) => runAction(request.id, () => confirmDonationReceipt(request.id, quantity))} />}
+            {request.status === 'accepted' && request.donations?.status === 'received' && <span className="offer-status status-accepted">{text.receiptComplete}</span>}
+          </article>) : <div className="empty-state"><p>{text.noPickupRequests}</p></div>}</div>
+          <div className="workspace-list-heading workflow-list-heading"><h3>{text.inventory}</h3><span>{inventory.length}</span></div>
+          {inventory.length ? <div className="food-grid inventory-grid">{inventory.map((offer) => <div key={offer.id}><FoodCard offer={offer} copy={copy} language={language} /><span className={`offer-status status-${offer.status}`}>{text[offer.status] || text.available}</span></div>)}</div> : <div className="empty-state"><p>{text.noInventory}</p></div>}
+        </>}
+      </section>
+      {showForm && <OfferForm key={editingOffer?.id || 'remote-new-offer'} copy={copy} offer={editingOffer} onClose={() => { setShowForm(false); setEditingOffer(null) }} onSave={saveRemoteOffer} />}
+    </>
+  )
+}
+
+function ReceiptForm({ offer, copy, busy, onSubmit }) {
+  const [quantity, setQuantity] = useState(String(offer.quantity))
+  function submit(event) {
+    event.preventDefault()
+    onSubmit(Number(quantity))
+  }
+  return <form className="receipt-form" onSubmit={submit}>
+    <span className="offer-status status-accepted">{copy.workspace.accepted}</span>
+    <label>{copy.workspace.receivedQuantity}<input type="number" min="0.1" max={offer.quantity} step="any" value={quantity} onChange={(event) => setQuantity(event.target.value)} required /></label>
+    <button className="button button-primary" type="submit" disabled={busy}>{copy.workspace.confirmReceipt}</button>
+  </form>
+}
+
+function FoodPrototype({ copy, language, authState }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [savedOffers, setSavedOffers] = useState(getPreviewOffers)
@@ -126,6 +322,7 @@ function FoodPrototype({ copy, language }) {
   const [directoryFailed, setDirectoryFailed] = useState(false)
   const [editingOffer, setEditingOffer] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [refreshDirectory, setRefreshDirectory] = useState(0)
   const sampleFoods = copy.samples.community.map((offer) => ({ ...offer, isSample: true }))
   const sampleDonorOffers = copy.samples.donor
   const foodOffers = isSupabaseConfigured ? remoteFood || [] : sampleFoods
@@ -157,7 +354,7 @@ function FoodPrototype({ copy, language }) {
         if (active) setDirectoryFailed(true)
       })
     return () => { active = false }
-  }, [])
+  }, [refreshDirectory])
 
   function saveOffer(offer) {
     const nextOffers = [...savedOffers.filter((item) => item.id !== offer.id), offer]
@@ -189,7 +386,9 @@ function FoodPrototype({ copy, language }) {
               : <div className="empty-state"><h3>{copy.directory.emptyTitle}</h3><p>{copy.directory.emptyDescription}</p></div>}
       </section>
 
-      <section className="workspace-section" id="preview-workspace" aria-labelledby="workspace-title" data-reveal>
+      {isSupabaseConfigured && authState.user
+        ? <RemoteWorkspace copy={copy} language={language} authState={authState} onFoodChanged={() => setRefreshDirectory((value) => value + 1)} />
+        : <section className="workspace-section" id="preview-workspace" aria-labelledby="workspace-title" data-reveal>
         <div className="workspace-heading"><div><p className="eyebrow eyebrow-green">{copy.workspace.eyebrow}</p><h2 id="workspace-title">{copy.workspace.title}</h2><p>{copy.workspace.description}</p></div><button className="button button-primary" type="button" onClick={() => { setEditingOffer(null); setShowForm(true) }}><Plus size={17} aria-hidden="true" />{copy.workspace.addOffer}</button></div>
         <p className="preview-note">{copy.workspace.previewNote}</p>
         <div className="workspace-list-heading"><h3>{copy.workspace.yourOffers}</h3><span>{workspaceOffers.length}</span></div>
@@ -200,8 +399,8 @@ function FoodPrototype({ copy, language }) {
             <div className="workspace-offer-actions"><button className="text-button" type="button" onClick={() => { setEditingOffer(offer); setShowForm(true) }}><Pencil size={15} aria-hidden="true" />{copy.workspace.edit}</button>{offer.status === 'available' && <button className="text-button text-button-danger" type="button" onClick={() => cancelOffer(offer)}><X size={15} aria-hidden="true" />{copy.workspace.cancelOffer}</button>}</div>
           </article>) : <div className="empty-state"><h3>{copy.workspace.noOffers}</h3><p>{copy.workspace.noOffersDescription}</p></div>}
         </div>
-      </section>
-      {showForm && <OfferForm key={editingOffer?.id || 'new-offer'} copy={copy} offer={editingOffer} onClose={() => { setShowForm(false); setEditingOffer(null) }} onSave={saveOffer} />}
+      </section>}
+      {(!isSupabaseConfigured || !authState.user) && showForm && <OfferForm key={editingOffer?.id || 'new-offer'} copy={copy} offer={editingOffer} onClose={() => { setShowForm(false); setEditingOffer(null) }} onSave={saveOffer} />}
     </>
   )
 }

@@ -144,6 +144,19 @@ begin
 end;
 $$;
 
+create or replace function public.charity_has_accepted_request(p_donation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.donation_requests r
+    where r.donation_id = p_donation_id and r.charity_id = auth.uid() and r.status = 'accepted'
+  );
+$$;
+
 drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at before update on public.profiles
 for each row execute function public.set_updated_at();
@@ -360,6 +373,7 @@ for select to authenticated using (
     status = 'available' and expiry_date >= current_date
     and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'charity')
   )
+  or (status in ('coordinating', 'received') and public.charity_has_accepted_request(id))
 );
 drop policy if exists donors_insert_own_donations on public.donations;
 create policy donors_insert_own_donations on public.donations
@@ -420,10 +434,12 @@ grant execute on function public.respond_to_donation_request(uuid, text) to auth
 grant execute on function public.confirm_donation_receipt(uuid, numeric) to authenticated;
 grant execute on function public.update_recipient_request_status(uuid, text) to authenticated;
 grant execute on function public.update_charity_food_status(uuid, text) to authenticated;
+grant execute on function public.charity_has_accepted_request(uuid) to authenticated;
 revoke execute on function public.respond_to_donation_request(uuid, text) from public, anon;
 revoke execute on function public.confirm_donation_receipt(uuid, numeric) from public, anon;
 revoke execute on function public.update_recipient_request_status(uuid, text) from public, anon;
 revoke execute on function public.update_charity_food_status(uuid, text) from public, anon;
+revoke execute on function public.charity_has_accepted_request(uuid) from public, anon;
 
 insert into storage.buckets (id, name, public)
 values ('food-images', 'food-images', true)

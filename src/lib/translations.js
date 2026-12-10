@@ -53,7 +53,16 @@ export const translations = {
       eyebrow: 'Local preview', title: 'Offer workspace', description: 'Create and edit sample food offers in this browser.',
       previewNote: 'Preview data is saved only in this browser and is not shared with other devices.',
       addOffer: 'Add an offer', yourOffers: 'Your food offers', edit: 'Edit', cancelOffer: 'Cancel offer',
-      available: 'Available', cancelled: 'Cancelled', noOffers: 'No offers yet', noOffersDescription: 'Add a food offer to see it in this workspace.', sample: 'Demo offer'
+      available: 'Available', cancelled: 'Cancelled', noOffers: 'No offers yet', noOffersDescription: 'Add a food offer to see it in this workspace.', sample: 'Demo offer',
+      donorWorkspace: 'Food provider workspace', charityWorkspace: 'Charity workspace', sourceOffers: 'Provider offers', pickupRequests: 'Pickup requests',
+      requestPickup: 'Request pickup', withdrawRequest: 'Withdraw request', acceptRequest: 'Accept', declineRequest: 'Decline',
+      pending: 'Pending', accepted: 'Accepted', declined: 'Declined', coordinating: 'Coordinating', received: 'Received', fulfilled: 'Fulfilled', paused: 'Paused', expired: 'Expired',
+      requester: 'Requested by', requested: 'Request sent', pickupWindow: 'Pickup window', pickupLocation: 'Pickup address',
+      confirmReceipt: 'Confirm receipt', receivedQuantity: 'Quantity received', confirm: 'Confirm received food',
+      receiptComplete: 'Receipt confirmed',
+      inventory: 'Community inventory', noSourceOffers: 'No provider offers available', noPickupRequests: 'No pickup requests yet',
+      noInventory: 'No community food yet', profileMissing: 'The account profile is not available. Run the database setup and log in again.',
+      workflowError: 'We could not update this food flow. Check the database setup and try again.', requestError: 'We could not send or withdraw this pickup request.'
     },
     form: {
       newTitle: 'Add a food offer', editTitle: 'Edit food offer',
@@ -63,7 +72,7 @@ export const translations = {
       image: 'Food image (optional)', chooseImage: 'Choose image', removeImage: 'Remove image', imagePreview: 'Image preview',
       save: 'Save offer', cancel: 'Cancel', imageTypeError: 'Choose a JPG, PNG, or WebP image.',
       imageSizeError: 'The image must be 5 MB or smaller.', imageProcessError: 'This image could not be processed. Try another image.',
-      saveError: 'The offer could not be saved in local preview. Please try again.'
+      saveError: 'The offer could not be saved. Check your connection and try again.'
     },
     categories: { produce: 'Produce', bakery: 'Bakery', prepared: 'Prepared meals', dairy: 'Dairy', pantry: 'Pantry' },
     units: { kg: 'kg', portions: 'portions', boxes: 'boxes', bags: 'bags', items: 'items' },
@@ -140,7 +149,16 @@ export const translations = {
       eyebrow: 'معاينة محلية', title: 'مساحة العروض', description: 'أنشئ عروض الطعام التجريبية وعدّلها في هذا المتصفح.',
       previewNote: 'تُحفظ بيانات المعاينة في هذا المتصفح فقط ولا تتم مشاركتها مع أجهزة أخرى.',
       addOffer: 'إضافة عرض', yourOffers: 'عروض الطعام', edit: 'تعديل', cancelOffer: 'إلغاء العرض',
-      available: 'متاح', cancelled: 'ملغى', noOffers: 'لا توجد عروض بعد', noOffersDescription: 'أضف عرض طعام ليظهر هنا في مساحة العمل.', sample: 'عرض تجريبي'
+      available: 'متاح', cancelled: 'ملغى', noOffers: 'لا توجد عروض بعد', noOffersDescription: 'أضف عرض طعام ليظهر هنا في مساحة العمل.', sample: 'عرض تجريبي',
+      donorWorkspace: 'مساحة الجهة المقدمة للطعام', charityWorkspace: 'مساحة الجمعية', sourceOffers: 'عروض الجهات', pickupRequests: 'طلبات الاستلام',
+      requestPickup: 'طلب الاستلام', withdrawRequest: 'سحب الطلب', acceptRequest: 'قبول', declineRequest: 'رفض',
+      pending: 'قيد الانتظار', accepted: 'مقبول', declined: 'مرفوض', coordinating: 'قيد التنسيق', received: 'تم الاستلام', fulfilled: 'مكتمل', paused: 'متوقف مؤقتًا', expired: 'منتهي الصلاحية',
+      requester: 'طلبت من قبل', requested: 'تم إرسال الطلب', pickupWindow: 'وقت الاستلام', pickupLocation: 'عنوان الاستلام',
+      confirmReceipt: 'تأكيد الاستلام', receivedQuantity: 'الكمية المستلمة', confirm: 'تأكيد استلام الطعام',
+      receiptComplete: 'تم تأكيد الاستلام',
+      inventory: 'مخزون المجتمع', noSourceOffers: 'لا توجد عروض متاحة من الجهات', noPickupRequests: 'لا توجد طلبات استلام بعد',
+      noInventory: 'لا يوجد طعام مجتمعي بعد', profileMissing: 'ملف الحساب غير متاح. شغّل إعداد قاعدة البيانات وسجّل الدخول مجددًا.',
+      workflowError: 'تعذر تحديث تدفق الطعام. تحقق من إعداد قاعدة البيانات وحاول مجددًا.', requestError: 'تعذر إرسال طلب الاستلام أو سحبه.'
     },
     form: {
       newTitle: 'إضافة عرض طعام', editTitle: 'تعديل عرض الطعام',
@@ -150,7 +168,7 @@ export const translations = {
       image: 'صورة الطعام (اختيارية)', chooseImage: 'اختر صورة', removeImage: 'إزالة الصورة', imagePreview: 'معاينة الصورة',
       save: 'حفظ العرض', cancel: 'إلغاء', imageTypeError: 'اختر صورة JPG أو PNG أو WebP.',
       imageSizeError: 'يجب ألا يتجاوز حجم الصورة 5 ميغابايت.', imageProcessError: 'تعذرت معالجة الصورة. جرّب صورة أخرى.',
-      saveError: 'تعذر حفظ العرض في المعاينة المحلية. حاول مجددًا.'
+      saveError: 'تعذر حفظ العرض. تحقق من الاتصال وحاول مجددًا.'
     },
     categories: { produce: 'خضار وفواكه', bakery: 'مخبوزات', prepared: 'وجبات جاهزة', dairy: 'ألبان', pantry: 'مواد غذائية' },
     units: { kg: 'كغ', portions: 'حصص', boxes: 'صناديق', bags: 'أكياس', items: 'قطع' },
@@ -227,7 +245,16 @@ export const translations = {
       eyebrow: 'Aperçu local', title: 'Espace des offres', description: 'Créez et modifiez des offres alimentaires exemple dans ce navigateur.',
       previewNote: 'Les données d’aperçu sont enregistrées dans ce navigateur uniquement et ne sont pas partagées.',
       addOffer: 'Ajouter une offre', yourOffers: 'Vos offres alimentaires', edit: 'Modifier', cancelOffer: 'Annuler l’offre',
-      available: 'Disponible', cancelled: 'Annulée', noOffers: 'Aucune offre pour le moment', noOffersDescription: 'Ajoutez une offre alimentaire pour la voir apparaître ici.', sample: 'Offre exemple'
+      available: 'Disponible', cancelled: 'Annulée', noOffers: 'Aucune offre pour le moment', noOffersDescription: 'Ajoutez une offre alimentaire pour la voir apparaître ici.', sample: 'Offre exemple',
+      donorWorkspace: 'Espace fournisseur alimentaire', charityWorkspace: 'Espace association', sourceOffers: 'Offres des fournisseurs', pickupRequests: 'Demandes de retrait',
+      requestPickup: 'Demander le retrait', withdrawRequest: 'Retirer la demande', acceptRequest: 'Accepter', declineRequest: 'Refuser',
+      pending: 'En attente', accepted: 'Acceptée', declined: 'Refusée', coordinating: 'En coordination', received: 'Reçue', fulfilled: 'Terminée', paused: 'Suspendue', expired: 'Expirée',
+      requester: 'Demandée par', requested: 'Demande envoyée', pickupWindow: 'Créneau de retrait', pickupLocation: 'Adresse de retrait',
+      confirmReceipt: 'Confirmer la réception', receivedQuantity: 'Quantité reçue', confirm: 'Confirmer les aliments reçus',
+      receiptComplete: 'Réception confirmée',
+      inventory: 'Stock communautaire', noSourceOffers: 'Aucune offre fournisseur disponible', noPickupRequests: 'Aucune demande de retrait pour le moment',
+      noInventory: 'Aucun aliment communautaire pour le moment', profileMissing: 'Le profil du compte est indisponible. Exécutez le schéma de base puis reconnectez-vous.',
+      workflowError: 'Impossible de mettre à jour le transfert alimentaire. Vérifiez la base de données et réessayez.', requestError: 'Impossible d’envoyer ou de retirer cette demande de retrait.'
     },
     form: {
       newTitle: 'Ajouter une offre alimentaire', editTitle: 'Modifier l’offre alimentaire',
@@ -237,7 +264,7 @@ export const translations = {
       image: 'Image de l’aliment (facultative)', chooseImage: 'Choisir une image', removeImage: 'Supprimer l’image', imagePreview: 'Aperçu de l’image',
       save: 'Enregistrer l’offre', cancel: 'Annuler', imageTypeError: 'Choisissez une image JPG, PNG ou WebP.',
       imageSizeError: 'L’image doit faire 5 Mo maximum.', imageProcessError: 'Cette image n’a pas pu être traitée. Essayez-en une autre.',
-      saveError: 'Impossible d’enregistrer l’offre dans l’aperçu local. Réessayez.'
+      saveError: 'Impossible d’enregistrer l’offre. Vérifiez votre connexion et réessayez.'
     },
     categories: { produce: 'Fruits et légumes', bakery: 'Boulangerie', prepared: 'Plats préparés', dairy: 'Produits laitiers', pantry: 'Épicerie' },
     units: { kg: 'kg', portions: 'portions', boxes: 'caisses', bags: 'sacs', items: 'articles' },

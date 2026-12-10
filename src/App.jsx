@@ -207,7 +207,7 @@ function App() {
           <a className="button button-light" href="#food-directory">{copy.community.action}<ArrowUpRight size={17} aria-hidden="true" /></a>
         </section>
 
-        <FoodPrototype copy={copy} language={language} />
+        <FoodPrototype copy={copy} language={language} authState={authState} />
 
         <section className="involved-section" id="get-involved" data-reveal>
           <div><p className="eyebrow eyebrow-green">{copy.involved.eyebrow}</p><h2>{copy.involved.title}</h2><p>{copy.involved.description}</p></div>

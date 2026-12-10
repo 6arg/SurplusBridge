@@ -34,10 +34,19 @@ export async function listOwnDonations() {
   return unwrap(client.from('donations').select('*').order('created_at', { ascending: false }))
 }
 
+export async function listSourceDonations() {
+  const client = requireSupabase()
+  const today = new Date().toISOString().slice(0, 10)
+  return unwrap(client.from('donations').select('*')
+    .eq('status', 'available')
+    .gte('expiry_date', today)
+    .order('created_at', { ascending: false }))
+}
+
 export async function listDonationRequests() {
   const client = requireSupabase()
   return unwrap(client.from('donation_requests')
-    .select('id, donation_id, charity_id, charity_name, status, created_at, donations!inner(title, donor_id, status, quantity, unit, image_path)')
+    .select('id, donation_id, charity_id, charity_name, status, created_at, donations!inner(title, donor_id, status, quantity, unit, image_path, pickup_location, pickup_start, pickup_end, area, category, expiry_date, donor_name)')
     .order('created_at', { ascending: false }))
 }
 
@@ -104,8 +113,8 @@ export async function createDonation({ donorId, donorName, offer, imagePath }) {
     unit: offer.unit,
     area: offer.area,
     pickup_location: offer.pickup_address ?? offer.pickup_location,
-    pickup_start: offer.pickup_start,
-    pickup_end: offer.pickup_end,
+    pickup_start: new Date(offer.pickup_start).toISOString(),
+    pickup_end: new Date(offer.pickup_end).toISOString(),
     expiry_date: offer.expiry_date,
     allergens: offer.allergens || '',
     storage_notes: offer.storage_notes || '',
@@ -123,12 +132,12 @@ export async function updateDonation(donationId, offer, imagePath) {
     unit: offer.unit,
     area: offer.area,
     pickup_location: offer.pickup_address ?? offer.pickup_location,
-    pickup_start: offer.pickup_start,
-    pickup_end: offer.pickup_end,
+    pickup_start: new Date(offer.pickup_start).toISOString(),
+    pickup_end: new Date(offer.pickup_end).toISOString(),
     expiry_date: offer.expiry_date,
     allergens: offer.allergens || '',
     storage_notes: offer.storage_notes || '',
-    image_path: imagePath ?? offer.image_path ?? null,
+    image_path: imagePath === undefined ? offer.image_path ?? null : imagePath,
   }).eq('id', donationId).select('*').single())
 }
 
