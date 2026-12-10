@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Apple, CalendarDays, Carrot, CookingPot, Croissant, ImagePlus, MapPin, Pencil, Plus, Search, X } from 'lucide-react'
-import { getPreviewOffers, savePreviewOffers } from './lib/data.js'
+import { formatFoodError, getFoodImageUrl, getPreviewOffers, listPublishedFood, savePreviewOffers } from './lib/data.js'
+import { isSupabaseConfigured } from './lib/supabase.js'
 
 const categoryIcons = { produce: Carrot, bakery: Croissant, prepared: CookingPot, dairy: Apple, pantry: Apple }
 const sampleIds = ['demo-bakery', 'demo-produce']
@@ -19,8 +20,8 @@ function FoodCard({ offer, copy, language }) {
   return (
     <article className="food-card">
       <div className={`food-card-image category-${offer.category}`}>
-        {offer.imageDataUrl ? <img src={offer.imageDataUrl} alt={copy.directory.imageAlt} loading="lazy" /> : <Icon size={38} strokeWidth={1.5} aria-hidden="true" />}
-        <span className="sample-badge">{copy.directory.sampleBadge}</span>
+        {offer.imageDataUrl || offer.imageUrl ? <img src={offer.imageDataUrl || offer.imageUrl} alt={copy.directory.imageAlt} loading="lazy" /> : <Icon size={38} strokeWidth={1.5} aria-hidden="true" />}
+        {offer.isSample && <span className="sample-badge">{copy.directory.sampleBadge}</span>}
       </div>
       <div className="food-card-content">
         <div className="food-card-category">{copy.categories[offer.category]}</div>
@@ -121,19 +122,42 @@ function FoodPrototype({ copy, language }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [savedOffers, setSavedOffers] = useState(getPreviewOffers)
+  const [remoteFood, setRemoteFood] = useState(null)
+  const [directoryFailed, setDirectoryFailed] = useState(false)
   const [editingOffer, setEditingOffer] = useState(null)
   const [showForm, setShowForm] = useState(false)
-  const sampleFoods = copy.samples.community
+  const sampleFoods = copy.samples.community.map((offer) => ({ ...offer, isSample: true }))
   const sampleDonorOffers = copy.samples.donor
-  const visibleOffers = useMemo(() => sampleFoods.filter((offer) => {
+  const foodOffers = isSupabaseConfigured ? remoteFood || [] : sampleFoods
+  const visibleOffers = foodOffers.filter((offer) => {
     const query = search.trim().toLocaleLowerCase(language)
     const matchesQuery = !query || `${offer.title} ${offer.area}`.toLocaleLowerCase(language).includes(query)
     return matchesQuery && (category === 'all' || offer.category === category)
-  }), [category, language, sampleFoods, search])
+  })
   const workspaceOffers = [
     ...sampleDonorOffers.map((sample) => ({ ...sample, ...savedOffers.find((offer) => offer.id === sample.id) })),
     ...savedOffers.filter((offer) => !sampleIds.includes(offer.id))
   ]
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined
+    let active = true
+    listPublishedFood()
+      .then((rows) => {
+        if (!active) return
+        setRemoteFood(rows.map((row) => ({
+          ...row,
+          charityName: row.charity_name,
+          expiryDate: row.expiry_date,
+          imageUrl: getFoodImageUrl(row.image_path),
+        })))
+      })
+      .catch((error) => {
+        console.error('Could not load published charity food:', formatFoodError(error), error)
+        if (active) setDirectoryFailed(true)
+      })
+    return () => { active = false }
+  }, [])
 
   function saveOffer(offer) {
     const nextOffers = [...savedOffers.filter((item) => item.id !== offer.id), offer]
@@ -156,7 +180,13 @@ function FoodPrototype({ copy, language }) {
           <label className="category-field"><span>{copy.directory.categoryLabel}</span><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">{copy.directory.allCategories}</option>{Object.entries(copy.categories).map(([key, value]) => <option value={key} key={key}>{value}</option>)}</select></label>
           <span className="result-count">{visibleOffers.length} {copy.directory.results}</span>
         </div>
-        {visibleOffers.length ? <div className="food-grid">{visibleOffers.map((offer) => <FoodCard offer={offer} copy={copy} language={language} key={offer.id} />)}</div> : <div className="empty-state"><h3>{copy.directory.emptyTitle}</h3><p>{copy.directory.emptyDescription}</p></div>}
+        {isSupabaseConfigured && remoteFood === null && !directoryFailed
+          ? <div className="empty-state"><h3>{copy.data.loading}</h3></div>
+          : directoryFailed
+            ? <div className="empty-state"><h3>{copy.data.loadErrorTitle}</h3><p>{copy.data.loadError}</p></div>
+            : visibleOffers.length
+              ? <div className="food-grid">{visibleOffers.map((offer) => <FoodCard offer={offer} copy={copy} language={language} key={offer.id} />)}</div>
+              : <div className="empty-state"><h3>{copy.directory.emptyTitle}</h3><p>{copy.directory.emptyDescription}</p></div>}
       </section>
 
       <section className="workspace-section" id="preview-workspace" aria-labelledby="workspace-title" data-reveal>

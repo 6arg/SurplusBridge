@@ -67,6 +67,7 @@ export const translations = {
     },
     categories: { produce: 'Produce', bakery: 'Bakery', prepared: 'Prepared meals', dairy: 'Dairy', pantry: 'Pantry' },
     units: { kg: 'kg', portions: 'portions', boxes: 'boxes', bags: 'bags', items: 'items' },
+    data: { loading: 'Loading community food…', loadErrorTitle: 'Community food is unavailable', loadError: 'Please check the Supabase setup and database schema, then try again.' },
     samples: {
       community: [
         { id: 'community-produce', title: 'Seasonal produce box', description: 'A selection of fresh seasonal vegetables, ready for local distribution.', category: 'produce', quantity: 12, unit: 'boxes', area: 'Central area', charityName: 'Community Sample Pantry', expiryDate: '2027-01-14' },
@@ -153,6 +154,7 @@ export const translations = {
     },
     categories: { produce: 'خضار وفواكه', bakery: 'مخبوزات', prepared: 'وجبات جاهزة', dairy: 'ألبان', pantry: 'مواد غذائية' },
     units: { kg: 'كغ', portions: 'حصص', boxes: 'صناديق', bags: 'أكياس', items: 'قطع' },
+    data: { loading: 'جارٍ تحميل طعام المجتمع…', loadErrorTitle: 'طعام المجتمع غير متاح', loadError: 'تحقق من إعداد Supabase ومخطط قاعدة البيانات، ثم حاول مجددًا.' },
     samples: {
       community: [
         { id: 'community-produce', title: 'صندوق خضار موسمية', description: 'تشكيلة من الخضار الموسمية الطازجة جاهزة للتوزيع المحلي.', category: 'produce', quantity: 12, unit: 'boxes', area: 'المنطقة الوسطى', charityName: 'مخزن المجتمع التجريبي', expiryDate: '2027-01-14' },
@@ -239,6 +241,7 @@ export const translations = {
     },
     categories: { produce: 'Fruits et légumes', bakery: 'Boulangerie', prepared: 'Plats préparés', dairy: 'Produits laitiers', pantry: 'Épicerie' },
     units: { kg: 'kg', portions: 'portions', boxes: 'caisses', bags: 'sacs', items: 'articles' },
+    data: { loading: 'Chargement des aliments communautaires…', loadErrorTitle: 'Les aliments communautaires sont indisponibles', loadError: 'Vérifiez la configuration Supabase et le schéma de la base, puis réessayez.' },
     samples: {
       community: [
         { id: 'community-produce', title: 'Panier de légumes de saison', description: 'Une sélection de légumes frais de saison, prête pour une distribution locale.', category: 'produce', quantity: 12, unit: 'boxes', area: 'Secteur central', charityName: 'Garde-manger communautaire exemple', expiryDate: '2027-01-14' },
