@@ -3,12 +3,12 @@ export const translations = {
     brand: 'SurplusBridge',
     navLabel: 'Main navigation',
     controls: { languageLabel: 'Choose language', themeLabel: 'Switch color theme', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
-    nav: { how: 'How it works', why: 'Why we exist', community: 'Community', join: 'Get involved' },
+    nav: { how: 'How it works', why: 'Why we exist', community: 'Browse food', join: 'Preview workspace' },
     hero: {
       eyebrow: 'Good food deserves a next chapter',
       title: 'A little extra can', titleAccent: ' go a long way.',
       description: 'SurplusBridge connects food providers with local charities, helping good food find its way to the people who need it.',
-      primary: 'Share surplus food', secondary: 'See how it works',
+      primary: 'Share surplus food', secondary: 'Browse food',
       note: 'Local connections. Shared care.', bottom: 'A simpler route from surplus to community.'
     },
     art: { label: 'Illustration of surplus food moving from a food provider to a charity', donor: 'Local food partner', donorCaption: 'Surplus, ready to share', charity: 'Community charity', charityCaption: 'Coordinating a pickup', ready: 'READY', tag: 'Good food, going further' },
@@ -32,6 +32,43 @@ export const translations = {
       description: 'Charities can share food they have received with community members. People can browse what is available and contact the charity directly to request it.',
       action: 'Explore the community'
     },
+    directory: {
+      eyebrow: 'Community food', title: 'Food shared by local charities.',
+      description: 'Browse food that charities have received and made available to their community.',
+      searchLabel: 'Search food or area', searchPlaceholder: 'Try “bread” or “central area”',
+      categoryLabel: 'Filter by category', allCategories: 'All categories',
+      results: 'community offers', emptyTitle: 'No food found yet', emptyDescription: 'Try another search or category. New community offers will appear here.',
+      location: 'Distribution area', expiry: 'Best before', imageAlt: 'Food offer image', sampleBadge: 'Sample listing'
+    },
+    workspace: {
+      eyebrow: 'Local preview', title: 'Offer workspace', description: 'Create and edit sample food offers in this browser.',
+      previewNote: 'Preview data is saved only in this browser and is not shared with other devices.',
+      addOffer: 'Add an offer', yourOffers: 'Your food offers', edit: 'Edit', cancelOffer: 'Cancel offer',
+      available: 'Available', cancelled: 'Cancelled', noOffers: 'No offers yet', noOffersDescription: 'Add a food offer to see it in this workspace.', sample: 'Demo offer'
+    },
+    form: {
+      newTitle: 'Add a food offer', editTitle: 'Edit food offer',
+      title: 'Food name', description: 'Description', category: 'Category', quantity: 'Quantity', unit: 'Unit',
+      area: 'Area', pickupAddress: 'Pickup address', pickupStart: 'Pickup starts', pickupEnd: 'Pickup ends',
+      expiryDate: 'Expiry date', allergens: 'Allergens', storageNotes: 'Storage notes',
+      image: 'Food image (optional)', chooseImage: 'Choose image', removeImage: 'Remove image', imagePreview: 'Image preview',
+      save: 'Save offer', cancel: 'Cancel', imageTypeError: 'Choose a JPG, PNG, or WebP image.',
+      imageSizeError: 'The image must be 5 MB or smaller.', imageProcessError: 'This image could not be processed. Try another image.',
+      saveError: 'The offer could not be saved in local preview. Please try again.'
+    },
+    categories: { produce: 'Produce', bakery: 'Bakery', prepared: 'Prepared meals', dairy: 'Dairy', pantry: 'Pantry' },
+    units: { kg: 'kg', portions: 'portions', boxes: 'boxes', bags: 'bags', items: 'items' },
+    samples: {
+      community: [
+        { id: 'community-produce', title: 'Seasonal produce box', description: 'A selection of fresh seasonal vegetables, ready for local distribution.', category: 'produce', quantity: 12, unit: 'boxes', area: 'Central area', charityName: 'Community Sample Pantry', expiryDate: '2027-01-14' },
+        { id: 'community-bakery', title: 'Assorted bakery loaves', description: 'A mix of unsold bread and rolls, packed for collection.', category: 'bakery', quantity: 18, unit: 'items', area: 'Riverside area', charityName: 'Neighbourhood Food Shelf', expiryDate: '2027-01-11' },
+        { id: 'community-meals', title: 'Prepared lunch portions', description: 'Sealed portions prepared today and stored chilled.', category: 'prepared', quantity: 10, unit: 'portions', area: 'North area', charityName: 'Community Sample Pantry', expiryDate: '2027-01-10' }
+      ],
+      donor: [
+        { id: 'demo-bakery', title: 'Demo bakery surplus', description: 'Sample offer for previewing the donor workspace.', category: 'bakery', quantity: 14, unit: 'items', area: 'Central area', pickup_address: 'Sample pickup point', pickup_start: '2027-01-10T09:00', pickup_end: '2027-01-10T12:00', expiry_date: '2027-01-10', allergens: 'Wheat', storage_notes: 'Keep covered', status: 'available' },
+        { id: 'demo-produce', title: 'Demo seasonal vegetables', description: 'Sample produce offer for local coordination.', category: 'produce', quantity: 8, unit: 'boxes', area: 'Riverside area', pickup_address: 'Sample pickup point', pickup_start: '2027-01-12T10:00', pickup_end: '2027-01-12T13:00', expiry_date: '2027-01-13', allergens: '', storage_notes: 'Store cool', status: 'available' }
+      ]
+    },
     involved: {
       eyebrow: 'Make the connection', title: 'There is a place for you in the chain.',
       description: 'Have surplus food to share, or help connect it with your community? Start a conversation with us.',
@@ -43,12 +80,12 @@ export const translations = {
     brand: 'SurplusBridge',
     navLabel: 'التنقل الرئيسي',
     controls: { languageLabel: 'اختر اللغة', themeLabel: 'تبديل المظهر', languages: { en: 'الإنجليزية', ar: 'العربية', fr: 'الفرنسية' } },
-    nav: { how: 'كيف تعمل المنصة', why: 'لماذا وُجدنا', community: 'المجتمع', join: 'ساهم معنا' },
+    nav: { how: 'كيف تعمل المنصة', why: 'لماذا وُجدنا', community: 'تصفح الطعام', join: 'مساحة المعاينة' },
     hero: {
       eyebrow: 'الطعام الجيد يستحق فرصة أخرى',
       title: 'القليل الزائد قد', titleAccent: ' يصنع فرقًا كبيرًا.',
       description: 'تربط SurplusBridge الجهات التي لديها فائض طعام بالجمعيات المحلية، لتصل الأطعمة الجيدة إلى من يحتاجها.',
-      primary: 'شارك فائض الطعام', secondary: 'تعرّف على طريقة العمل',
+      primary: 'شارك فائض الطعام', secondary: 'تصفح الطعام',
       note: 'روابط محلية. رعاية مشتركة.', bottom: 'طريق أبسط من الفائض إلى المجتمع.'
     },
     art: { label: 'رسم يوضح انتقال فائض الطعام من جهة مقدمة إلى جمعية', donor: 'شريك غذائي محلي', donorCaption: 'فائض جاهز للمشاركة', charity: 'جمعية مجتمعية', charityCaption: 'تنسيق موعد الاستلام', ready: 'جاهز', tag: 'الطعام الجيد يصل أبعد' },
@@ -72,6 +109,43 @@ export const translations = {
       description: 'يمكن للجمعيات نشر الطعام الذي استلمته لأفراد المجتمع. يتصفح الناس المتاح ويتواصلون مباشرة مع الجمعية لطلبه.',
       action: 'استكشف المجتمع'
     },
+    directory: {
+      eyebrow: 'طعام المجتمع', title: 'طعام تشاركه الجمعيات المحلية.',
+      description: 'تصفح الطعام الذي استلمته الجمعيات وأتاحته لأفراد مجتمعها.',
+      searchLabel: 'ابحث عن الطعام أو المنطقة', searchPlaceholder: 'جرّب "الخبز" أو "المنطقة الوسطى"',
+      categoryLabel: 'تصفية حسب الفئة', allCategories: 'كل الفئات',
+      results: 'عروض مجتمعية', emptyTitle: 'لا يوجد طعام مطابق الآن', emptyDescription: 'جرّب بحثًا أو فئة أخرى. ستظهر هنا عروض المجتمع الجديدة.',
+      location: 'منطقة التوزيع', expiry: 'يفضل استخدامه قبل', imageAlt: 'صورة عرض الطعام', sampleBadge: 'عرض تجريبي'
+    },
+    workspace: {
+      eyebrow: 'معاينة محلية', title: 'مساحة العروض', description: 'أنشئ عروض الطعام التجريبية وعدّلها في هذا المتصفح.',
+      previewNote: 'تُحفظ بيانات المعاينة في هذا المتصفح فقط ولا تتم مشاركتها مع أجهزة أخرى.',
+      addOffer: 'إضافة عرض', yourOffers: 'عروض الطعام', edit: 'تعديل', cancelOffer: 'إلغاء العرض',
+      available: 'متاح', cancelled: 'ملغى', noOffers: 'لا توجد عروض بعد', noOffersDescription: 'أضف عرض طعام ليظهر هنا في مساحة العمل.', sample: 'عرض تجريبي'
+    },
+    form: {
+      newTitle: 'إضافة عرض طعام', editTitle: 'تعديل عرض الطعام',
+      title: 'اسم الطعام', description: 'الوصف', category: 'الفئة', quantity: 'الكمية', unit: 'الوحدة',
+      area: 'المنطقة', pickupAddress: 'عنوان الاستلام', pickupStart: 'بداية الاستلام', pickupEnd: 'نهاية الاستلام',
+      expiryDate: 'تاريخ الصلاحية', allergens: 'مسببات الحساسية', storageNotes: 'ملاحظات التخزين',
+      image: 'صورة الطعام (اختيارية)', chooseImage: 'اختر صورة', removeImage: 'إزالة الصورة', imagePreview: 'معاينة الصورة',
+      save: 'حفظ العرض', cancel: 'إلغاء', imageTypeError: 'اختر صورة JPG أو PNG أو WebP.',
+      imageSizeError: 'يجب ألا يتجاوز حجم الصورة 5 ميغابايت.', imageProcessError: 'تعذرت معالجة الصورة. جرّب صورة أخرى.',
+      saveError: 'تعذر حفظ العرض في المعاينة المحلية. حاول مجددًا.'
+    },
+    categories: { produce: 'خضار وفواكه', bakery: 'مخبوزات', prepared: 'وجبات جاهزة', dairy: 'ألبان', pantry: 'مواد غذائية' },
+    units: { kg: 'كغ', portions: 'حصص', boxes: 'صناديق', bags: 'أكياس', items: 'قطع' },
+    samples: {
+      community: [
+        { id: 'community-produce', title: 'صندوق خضار موسمية', description: 'تشكيلة من الخضار الموسمية الطازجة جاهزة للتوزيع المحلي.', category: 'produce', quantity: 12, unit: 'boxes', area: 'المنطقة الوسطى', charityName: 'مخزن المجتمع التجريبي', expiryDate: '2027-01-14' },
+        { id: 'community-bakery', title: 'مخبوزات متنوعة', description: 'مزيج من الخبز واللفائف غير المباعة، مجهز للاستلام.', category: 'bakery', quantity: 18, unit: 'items', area: 'منطقة النهر', charityName: 'رف الطعام المجتمعي', expiryDate: '2027-01-11' },
+        { id: 'community-meals', title: 'حصص غداء جاهزة', description: 'حصص مغلقة أُعدت اليوم وحُفظت مبردة.', category: 'prepared', quantity: 10, unit: 'portions', area: 'المنطقة الشمالية', charityName: 'مخزن المجتمع التجريبي', expiryDate: '2027-01-10' }
+      ],
+      donor: [
+        { id: 'demo-bakery', title: 'فائض مخبز تجريبي', description: 'عرض تجريبي لمعاينة مساحة الجهة المقدمة.', category: 'bakery', quantity: 14, unit: 'items', area: 'المنطقة الوسطى', pickup_address: 'نقطة استلام تجريبية', pickup_start: '2027-01-10T09:00', pickup_end: '2027-01-10T12:00', expiry_date: '2027-01-10', allergens: 'قمح', storage_notes: 'يحفظ مغطى', status: 'available' },
+        { id: 'demo-produce', title: 'خضار موسمية تجريبية', description: 'عرض تجريبي للتنسيق المحلي.', category: 'produce', quantity: 8, unit: 'boxes', area: 'منطقة النهر', pickup_address: 'نقطة استلام تجريبية', pickup_start: '2027-01-12T10:00', pickup_end: '2027-01-12T13:00', expiry_date: '2027-01-13', allergens: '', storage_notes: 'يحفظ في مكان بارد', status: 'available' }
+      ]
+    },
     involved: {
       eyebrow: 'ابدأ التواصل', title: 'لك مكان في سلسلة المشاركة.',
       description: 'هل لديك فائض طعام، أو ترغب في ربطه بمجتمعك؟ ابدأ حوارًا معنا.',
@@ -83,12 +157,12 @@ export const translations = {
     brand: 'SurplusBridge',
     navLabel: 'Navigation principale',
     controls: { languageLabel: 'Choisir la langue', themeLabel: 'Changer le thème', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
-    nav: { how: 'Comment ça marche', why: 'Notre raison d’être', community: 'Communauté', join: 'Participer' },
+    nav: { how: 'Comment ça marche', why: 'Notre raison d’être', community: 'Voir les aliments', join: 'Espace aperçu' },
     hero: {
       eyebrow: 'Les bons aliments méritent une suite',
       title: 'Un petit surplus peut', titleAccent: ' faire beaucoup.',
       description: 'SurplusBridge met en relation les fournisseurs de denrées et les associations locales pour aider les bons aliments à parvenir aux personnes qui en ont besoin.',
-      primary: 'Partager un surplus', secondary: 'Voir comment ça marche',
+      primary: 'Partager un surplus', secondary: 'Voir les aliments',
       note: 'Des liens locaux. Une attention partagée.', bottom: 'Un chemin plus simple du surplus à la communauté.'
     },
     art: { label: 'Illustration du transfert de denrées d’un fournisseur vers une association', donor: 'Partenaire alimentaire local', donorCaption: 'Surplus prêt à partager', charity: 'Association locale', charityCaption: 'Retrait en cours de coordination', ready: 'PRÊT', tag: 'Les bons aliments vont plus loin' },
@@ -111,6 +185,43 @@ export const translations = {
       eyebrow: 'Pour toute la communauté', title: 'Un transfert bien pensé peut tout changer.',
       description: 'Les associations peuvent proposer les aliments reçus aux habitants. Chacun peut consulter les disponibilités et contacter directement l’association pour en faire la demande.',
       action: 'Explorer la communauté'
+    },
+    directory: {
+      eyebrow: 'Aliments de la communauté', title: 'Des aliments partagés par les associations locales.',
+      description: 'Consultez les aliments reçus par les associations et proposés à leur communauté.',
+      searchLabel: 'Rechercher un aliment ou un secteur', searchPlaceholder: 'Essayez « pain » ou « centre »',
+      categoryLabel: 'Filtrer par catégorie', allCategories: 'Toutes les catégories',
+      results: 'offres communautaires', emptyTitle: 'Aucun aliment trouvé', emptyDescription: 'Essayez une autre recherche ou catégorie. Les nouvelles offres apparaîtront ici.',
+      location: 'Zone de distribution', expiry: 'À consommer avant', imageAlt: 'Image de l’offre alimentaire', sampleBadge: 'Annonce exemple'
+    },
+    workspace: {
+      eyebrow: 'Aperçu local', title: 'Espace des offres', description: 'Créez et modifiez des offres alimentaires exemple dans ce navigateur.',
+      previewNote: 'Les données d’aperçu sont enregistrées dans ce navigateur uniquement et ne sont pas partagées.',
+      addOffer: 'Ajouter une offre', yourOffers: 'Vos offres alimentaires', edit: 'Modifier', cancelOffer: 'Annuler l’offre',
+      available: 'Disponible', cancelled: 'Annulée', noOffers: 'Aucune offre pour le moment', noOffersDescription: 'Ajoutez une offre alimentaire pour la voir apparaître ici.', sample: 'Offre exemple'
+    },
+    form: {
+      newTitle: 'Ajouter une offre alimentaire', editTitle: 'Modifier l’offre alimentaire',
+      title: 'Nom de l’aliment', description: 'Description', category: 'Catégorie', quantity: 'Quantité', unit: 'Unité',
+      area: 'Secteur', pickupAddress: 'Adresse de retrait', pickupStart: 'Début du retrait', pickupEnd: 'Fin du retrait',
+      expiryDate: 'Date limite', allergens: 'Allergènes', storageNotes: 'Conseils de conservation',
+      image: 'Image de l’aliment (facultative)', chooseImage: 'Choisir une image', removeImage: 'Supprimer l’image', imagePreview: 'Aperçu de l’image',
+      save: 'Enregistrer l’offre', cancel: 'Annuler', imageTypeError: 'Choisissez une image JPG, PNG ou WebP.',
+      imageSizeError: 'L’image doit faire 5 Mo maximum.', imageProcessError: 'Cette image n’a pas pu être traitée. Essayez-en une autre.',
+      saveError: 'Impossible d’enregistrer l’offre dans l’aperçu local. Réessayez.'
+    },
+    categories: { produce: 'Fruits et légumes', bakery: 'Boulangerie', prepared: 'Plats préparés', dairy: 'Produits laitiers', pantry: 'Épicerie' },
+    units: { kg: 'kg', portions: 'portions', boxes: 'caisses', bags: 'sacs', items: 'articles' },
+    samples: {
+      community: [
+        { id: 'community-produce', title: 'Panier de légumes de saison', description: 'Une sélection de légumes frais de saison, prête pour une distribution locale.', category: 'produce', quantity: 12, unit: 'boxes', area: 'Secteur central', charityName: 'Garde-manger communautaire exemple', expiryDate: '2027-01-14' },
+        { id: 'community-bakery', title: 'Pains variés de boulangerie', description: 'Un mélange de pains et petits pains invendus, préparés pour le retrait.', category: 'bakery', quantity: 18, unit: 'items', area: 'Secteur Riverside', charityName: 'Étagère alimentaire du quartier', expiryDate: '2027-01-11' },
+        { id: 'community-meals', title: 'Portions de repas préparés', description: 'Portions scellées préparées aujourd’hui et conservées au frais.', category: 'prepared', quantity: 10, unit: 'portions', area: 'Secteur nord', charityName: 'Garde-manger communautaire exemple', expiryDate: '2027-01-10' }
+      ],
+      donor: [
+        { id: 'demo-bakery', title: 'Surplus de boulangerie exemple', description: 'Offre exemple pour découvrir l’espace fournisseur.', category: 'bakery', quantity: 14, unit: 'items', area: 'Secteur central', pickup_address: 'Point de retrait exemple', pickup_start: '2027-01-10T09:00', pickup_end: '2027-01-10T12:00', expiry_date: '2027-01-10', allergens: 'Blé', storage_notes: 'Garder couvert', status: 'available' },
+        { id: 'demo-produce', title: 'Légumes de saison exemple', description: 'Offre exemple pour la coordination locale.', category: 'produce', quantity: 8, unit: 'boxes', area: 'Secteur Riverside', pickup_address: 'Point de retrait exemple', pickup_start: '2027-01-12T10:00', pickup_end: '2027-01-12T13:00', expiry_date: '2027-01-13', allergens: '', storage_notes: 'Garder au frais', status: 'available' }
+      ]
     },
     involved: {
       eyebrow: 'Créer le lien', title: 'Vous avez votre place dans cette chaîne.',

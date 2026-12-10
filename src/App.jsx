@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, Moon, PackageCheck, Sun, Utensils, UsersRound } from 'lucide-react'
 import { translations } from './lib/translations.js'
+import FoodPrototype from './FoodPrototype.jsx'
 import './App.css'
 
 const stepIcons = [Utensils, HandHeart, UsersRound]
@@ -74,9 +75,9 @@ function App() {
           <nav className="main-nav" aria-label={copy.navLabel}>
             <a href="#how-it-works">{copy.nav.how}</a>
             <a href="#our-purpose">{copy.nav.why}</a>
-            <a href="#community">{copy.nav.community}</a>
+            <a href="#food-directory">{copy.nav.community}</a>
           </nav>
-          <a className="header-cta" href="#get-involved">{copy.nav.join}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a className="header-cta" href="#preview-workspace">{copy.nav.join}<ArrowUpRight size={16} aria-hidden="true" /></a>
           <div className="appearance-controls">
             <label className="sr-only" htmlFor="language-select">{copy.controls.languageLabel}</label>
             <select id="language-select" value={language} onChange={changeLanguage} aria-label={copy.controls.languageLabel}>
@@ -99,8 +100,8 @@ function App() {
               <h1 id="hero-title">{copy.hero.title}<span>{copy.hero.titleAccent}</span></h1>
               <p className="hero-description">{copy.hero.description}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#get-involved">{copy.hero.primary}<ArrowUpRight size={18} aria-hidden="true" /></a>
-                <a className="button button-secondary" href="#how-it-works">{copy.hero.secondary}<ArrowDown size={17} aria-hidden="true" /></a>
+                <a className="button button-primary" href="#preview-workspace">{copy.hero.primary}<ArrowUpRight size={18} aria-hidden="true" /></a>
+                <a className="button button-secondary" href="#food-directory">{copy.hero.secondary}<ArrowDown size={17} aria-hidden="true" /></a>
               </div>
               <div className="hero-note"><span className="note-icon"><MapPin size={16} aria-hidden="true" /></span>{copy.hero.note}</div>
             </div>
@@ -150,12 +151,14 @@ function App() {
         <section className="community-section" id="community" data-reveal>
           <div className="community-mark"><HandHeart size={25} aria-hidden="true" /></div>
           <div><p className="eyebrow">{copy.community.eyebrow}</p><h2>{copy.community.title}</h2><p>{copy.community.description}</p></div>
-          <a className="button button-light" href="#get-involved">{copy.community.action}<ArrowUpRight size={17} aria-hidden="true" /></a>
+          <a className="button button-light" href="#food-directory">{copy.community.action}<ArrowUpRight size={17} aria-hidden="true" /></a>
         </section>
+
+        <FoodPrototype copy={copy} language={language} />
 
         <section className="involved-section" id="get-involved" data-reveal>
           <div><p className="eyebrow eyebrow-green">{copy.involved.eyebrow}</p><h2>{copy.involved.title}</h2><p>{copy.involved.description}</p></div>
-          <div className="involved-actions"><a className="button button-primary" href="#community">{copy.involved.donor}<ArrowUpRight size={18} aria-hidden="true" /></a><a className="button button-secondary" href="#community">{copy.involved.charity}<ArrowUpRight size={18} aria-hidden="true" /></a></div>
+          <div className="involved-actions"><a className="button button-primary" href="#preview-workspace">{copy.involved.donor}<ArrowUpRight size={18} aria-hidden="true" /></a><a className="button button-secondary" href="#food-directory">{copy.involved.charity}<ArrowUpRight size={18} aria-hidden="true" /></a></div>
         </section>
       </main>
 
