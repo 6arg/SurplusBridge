@@ -48,6 +48,9 @@ export const translations = {
       categoryLabel: 'Filter by category', allCategories: 'All categories',
       results: 'community offers', emptyTitle: 'No food found yet', emptyDescription: 'Try another search or category. New community offers will appear here.',
       location: 'Distribution area', expiry: 'Best before', imageAlt: 'Food offer image', sampleBadge: 'Sample listing'
+      ,requestFood: 'Request this food', requestTitle: 'Request food from this charity', requestIntro: 'No account is needed. Share a phone number and your area so the charity can follow up.',
+      phone: 'Phone number', requestArea: 'Your area or location', sendRequest: 'Send request', requestSent: 'Your request was sent to the charity.',
+      previewRequestNotice: 'This is a local preview. The request was not sent to a charity.', requestError: 'The request could not be sent. Check your connection and try again.', noAccount: 'No account required.'
     },
     workspace: {
       eyebrow: 'Local preview', title: 'Offer workspace', description: 'Create and edit sample food offers in this browser.',
@@ -62,7 +65,8 @@ export const translations = {
       receiptComplete: 'Receipt confirmed',
       inventory: 'Community inventory', noSourceOffers: 'No provider offers available', noPickupRequests: 'No pickup requests yet',
       noInventory: 'No community food yet', profileMissing: 'The account profile is not available. Run the database setup and log in again.',
-      workflowError: 'We could not update this food flow. Check the database setup and try again.', requestError: 'We could not send or withdraw this pickup request.'
+      workflowError: 'We could not update this food flow. Check the database setup and try again.', requestError: 'We could not send or withdraw this pickup request.',
+      recipientRequests: 'Community requests', noRecipientRequests: 'No community requests yet', markFulfilled: 'Mark fulfilled', contactPhone: 'Phone', requestArea: 'Area'
     },
     form: {
       newTitle: 'Add a food offer', editTitle: 'Edit food offer',
@@ -144,6 +148,9 @@ export const translations = {
       categoryLabel: 'تصفية حسب الفئة', allCategories: 'كل الفئات',
       results: 'عروض مجتمعية', emptyTitle: 'لا يوجد طعام مطابق الآن', emptyDescription: 'جرّب بحثًا أو فئة أخرى. ستظهر هنا عروض المجتمع الجديدة.',
       location: 'منطقة التوزيع', expiry: 'يفضل استخدامه قبل', imageAlt: 'صورة عرض الطعام', sampleBadge: 'عرض تجريبي'
+      ,requestFood: 'اطلب هذا الطعام', requestTitle: 'طلب الطعام من الجمعية', requestIntro: 'لا تحتاج إلى حساب. أرسل رقم هاتفك ومنطقتك لتتمكن الجمعية من المتابعة معك.',
+      phone: 'رقم الهاتف', requestArea: 'منطقتك أو موقعك', sendRequest: 'إرسال الطلب', requestSent: 'تم إرسال طلبك إلى الجمعية.',
+      previewRequestNotice: 'هذه معاينة محلية. لم يُرسل الطلب إلى جمعية.', requestError: 'تعذر إرسال الطلب. تحقق من الاتصال وحاول مجددًا.', noAccount: 'لا حاجة إلى حساب.'
     },
     workspace: {
       eyebrow: 'معاينة محلية', title: 'مساحة العروض', description: 'أنشئ عروض الطعام التجريبية وعدّلها في هذا المتصفح.',
@@ -159,6 +166,7 @@ export const translations = {
       inventory: 'مخزون المجتمع', noSourceOffers: 'لا توجد عروض متاحة من الجهات', noPickupRequests: 'لا توجد طلبات استلام بعد',
       noInventory: 'لا يوجد طعام مجتمعي بعد', profileMissing: 'ملف الحساب غير متاح. شغّل إعداد قاعدة البيانات وسجّل الدخول مجددًا.',
       workflowError: 'تعذر تحديث تدفق الطعام. تحقق من إعداد قاعدة البيانات وحاول مجددًا.', requestError: 'تعذر إرسال طلب الاستلام أو سحبه.'
+      ,recipientRequests: 'طلبات المجتمع', noRecipientRequests: 'لا توجد طلبات مجتمعية بعد', markFulfilled: 'تحديد كمكتمل', contactPhone: 'الهاتف', requestArea: 'المنطقة'
     },
     form: {
       newTitle: 'إضافة عرض طعام', editTitle: 'تعديل عرض الطعام',
@@ -240,6 +248,9 @@ export const translations = {
       categoryLabel: 'Filtrer par catégorie', allCategories: 'Toutes les catégories',
       results: 'offres communautaires', emptyTitle: 'Aucun aliment trouvé', emptyDescription: 'Essayez une autre recherche ou catégorie. Les nouvelles offres apparaîtront ici.',
       location: 'Zone de distribution', expiry: 'À consommer avant', imageAlt: 'Image de l’offre alimentaire', sampleBadge: 'Annonce exemple'
+      ,requestFood: 'Demander ces aliments', requestTitle: 'Demander les aliments à cette association', requestIntro: 'Aucun compte n’est nécessaire. Indiquez un numéro de téléphone et votre secteur pour que l’association puisse vous répondre.',
+      phone: 'Numéro de téléphone', requestArea: 'Votre secteur ou adresse', sendRequest: 'Envoyer la demande', requestSent: 'Votre demande a été envoyée à l’association.',
+      previewRequestNotice: 'Ceci est un aperçu local. La demande n’a pas été envoyée à une association.', requestError: 'Impossible d’envoyer la demande. Vérifiez votre connexion et réessayez.', noAccount: 'Aucun compte nécessaire.'
     },
     workspace: {
       eyebrow: 'Aperçu local', title: 'Espace des offres', description: 'Créez et modifiez des offres alimentaires exemple dans ce navigateur.',
@@ -255,6 +266,7 @@ export const translations = {
       inventory: 'Stock communautaire', noSourceOffers: 'Aucune offre fournisseur disponible', noPickupRequests: 'Aucune demande de retrait pour le moment',
       noInventory: 'Aucun aliment communautaire pour le moment', profileMissing: 'Le profil du compte est indisponible. Exécutez le schéma de base puis reconnectez-vous.',
       workflowError: 'Impossible de mettre à jour le transfert alimentaire. Vérifiez la base de données et réessayez.', requestError: 'Impossible d’envoyer ou de retirer cette demande de retrait.'
+      ,recipientRequests: 'Demandes de la communauté', noRecipientRequests: 'Aucune demande communautaire pour le moment', markFulfilled: 'Marquer comme terminée', contactPhone: 'Téléphone', requestArea: 'Secteur'
     },
     form: {
       newTitle: 'Ajouter une offre alimentaire', editTitle: 'Modifier l’offre alimentaire',

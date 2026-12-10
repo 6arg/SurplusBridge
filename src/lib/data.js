@@ -91,6 +91,7 @@ export async function listRecipientRequests() {
 }
 
 export async function createRecipientRequest({ charityFoodId, charityId, phone, area }) {
+  if (!supabase) return { localPreview: true }
   const client = requireSupabase()
   return unwrap(client.from('recipient_requests')
     .insert({ charity_food_id: charityFoodId, charity_id: charityId, phone, area }))

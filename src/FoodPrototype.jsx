@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Apple, CalendarDays, Carrot, CookingPot, Croissant, ImagePlus, MapPin, Pencil, Plus, Search, X } from 'lucide-react'
 import {
   cancelDonation, confirmDonationReceipt, createDonation, createDonationRequest, deleteFoodImage,
-  formatFoodError, getFoodImageUrl, getPreviewOffers, listDonationRequests, listOwnCharityFood,
+  formatFoodError, getFoodImageUrl, getPreviewOffers, listDonationRequests, listOwnCharityFood, listRecipientRequests,
   listOwnDonations, listPublishedFood, listSourceDonations, respondToDonationRequest,
-  savePreviewOffers, updateDonation, uploadFoodImage, withdrawDonationRequest,
+  savePreviewOffers, updateDonation, updateRecipientRequestStatus, uploadFoodImage, withdrawDonationRequest,
 } from './lib/data.js'
 import { isSupabaseConfigured } from './lib/supabase.js'
 
@@ -35,7 +35,7 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([bytes], { type: mime })
 }
 
-function FoodCard({ offer, copy, language }) {
+function FoodCard({ offer, copy, language, onRequest }) {
   const Icon = categoryIcons[offer.category] || Apple
   return (
     <article className="food-card">
@@ -50,6 +50,7 @@ function FoodCard({ offer, copy, language }) {
         <div className="food-card-quantity">{offer.quantity} {copy.units[offer.unit]}</div>
         <div className="food-card-meta"><span><MapPin size={14} aria-hidden="true" />{offer.area}</span><span><CalendarDays size={14} aria-hidden="true" />{copy.directory.expiry}: {formatDate(offer.expiryDate || offer.expiry_date, language)}</span></div>
         <div className="food-card-charity">{offer.charityName}</div>
+        {onRequest && <button className="button button-primary food-request-button" type="button" onClick={onRequest}>{copy.directory.requestFood}</button>}
       </div>
     </article>
   )
@@ -172,8 +173,8 @@ function RemoteWorkspace({ copy, language, authState, onFoodChanged }) {
           const [donations, requests] = await Promise.all([listOwnDonations(), requestsPromise])
           if (active) setWorkspace({ donations, requests })
         } else {
-          const [donations, requests, inventory] = await Promise.all([listSourceDonations(), requestsPromise, listOwnCharityFood()])
-          if (active) setWorkspace({ donations, requests, inventory })
+          const [donations, requests, inventory, communityRequests] = await Promise.all([listSourceDonations(), requestsPromise, listOwnCharityFood(), listRecipientRequests()])
+          if (active) setWorkspace({ donations, requests, inventory, communityRequests })
         }
       } catch (error) {
         console.error('Could not load the account workspace:', formatFoodError(error), error)
@@ -243,6 +244,7 @@ function RemoteWorkspace({ copy, language, authState, onFoodChanged }) {
     expiryDate: item.expiry_date,
     imageUrl: getFoodImageUrl(item.image_path),
   }))
+  const communityRequests = workspace?.communityRequests || []
 
   return (
     <>
@@ -294,6 +296,11 @@ function RemoteWorkspace({ copy, language, authState, onFoodChanged }) {
           </article>) : <div className="empty-state"><p>{text.noPickupRequests}</p></div>}</div>
           <div className="workspace-list-heading workflow-list-heading"><h3>{text.inventory}</h3><span>{inventory.length}</span></div>
           {inventory.length ? <div className="food-grid inventory-grid">{inventory.map((offer) => <div key={offer.id}><FoodCard offer={offer} copy={copy} language={language} /><span className={`offer-status status-${offer.status}`}>{text[offer.status] || text.available}</span></div>)}</div> : <div className="empty-state"><p>{text.noInventory}</p></div>}
+          <div className="workspace-list-heading workflow-list-heading"><h3>{text.recipientRequests}</h3><span>{communityRequests.length}</span></div>
+          <div className="workspace-offers">{communityRequests.length ? communityRequests.map((request) => <article className="workflow-request" key={request.id}>
+            <div className="workflow-request-main"><div className="workspace-offer-title"><h4>{request.charity_food?.title || request.charity_food_id}</h4><span className={`offer-status status-${request.status}`}>{text[request.status]}</span></div><p>{text.contactPhone}: <a href={`tel:${request.phone}`}>{request.phone}</a></p><p>{text.requestArea}: {request.area}</p></div>
+            <div className="workspace-offer-actions">{request.status === 'pending' && <><button className="text-button" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => updateRecipientRequestStatus(request.id, 'accepted'))}>{text.acceptRequest}</button><button className="text-button text-button-danger" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => updateRecipientRequestStatus(request.id, 'declined'))}>{text.declineRequest}</button></>}{request.status === 'accepted' && <button className="text-button" type="button" disabled={busyId === request.id} onClick={() => runAction(request.id, () => updateRecipientRequestStatus(request.id, 'fulfilled'))}>{text.markFulfilled}</button>}</div>
+          </article>) : <div className="empty-state"><p>{text.noRecipientRequests}</p></div>}</div>
         </>}
       </section>
       {showForm && <OfferForm key={editingOffer?.id || 'remote-new-offer'} copy={copy} offer={editingOffer} onClose={() => { setShowForm(false); setEditingOffer(null) }} onSave={saveRemoteOffer} />}
@@ -314,6 +321,42 @@ function ReceiptForm({ offer, copy, busy, onSubmit }) {
   </form>
 }
 
+function RecipientRequestDialog({ offer, copy, onClose }) {
+  const [phone, setPhone] = useState('')
+  const [area, setArea] = useState('')
+  const [notice, setNotice] = useState('')
+  const [hasError, setHasError] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setHasError(false)
+    setIsSubmitting(true)
+    try {
+      const result = await createRecipientRequest({ charityFoodId: offer.id, charityId: offer.charity_id, phone, area })
+      setNotice(result?.localPreview ? copy.directory.previewRequestNotice : copy.directory.requestSent)
+    } catch (error) {
+      console.error('Could not submit a community request:', formatFoodError(error), error)
+      setHasError(true)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return <div className="form-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <section className="offer-dialog recipient-dialog" role="dialog" aria-modal="true" aria-labelledby="recipient-dialog-title">
+      <div className="dialog-heading"><div><p className="eyebrow eyebrow-green">{copy.directory.noAccount}</p><h2 id="recipient-dialog-title">{copy.directory.requestTitle}</h2></div><button className="icon-button" type="button" onClick={onClose} aria-label={copy.form.cancel}><X size={19} aria-hidden="true" /></button></div>
+      <p className="recipient-intro">{copy.directory.requestIntro}<strong>{offer.title}</strong></p>
+      {notice ? <div className="recipient-success" role="status"><p>{notice}</p><button className="button button-primary" type="button" onClick={onClose}>{copy.form.cancel}</button></div> : <form className="offer-form auth-form" onSubmit={submit}>
+        <label className="form-field form-field-wide">{copy.directory.phone}<input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} required minLength="3" maxLength="40" autoComplete="tel" /></label>
+        <label className="form-field form-field-wide">{copy.directory.requestArea}<input value={area} onChange={(event) => setArea(event.target.value)} required minLength="2" maxLength="160" autoComplete="address-level2" /></label>
+        {hasError && <p className="form-error" role="alert">{copy.directory.requestError}</p>}
+        <button className="button button-primary form-field-wide" type="submit" disabled={isSubmitting}>{isSubmitting ? copy.auth.working : copy.directory.sendRequest}</button>
+      </form>}
+    </section>
+  </div>
+}
+
 function FoodPrototype({ copy, language, authState }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
@@ -323,6 +366,7 @@ function FoodPrototype({ copy, language, authState }) {
   const [editingOffer, setEditingOffer] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [refreshDirectory, setRefreshDirectory] = useState(0)
+  const [recipientOffer, setRecipientOffer] = useState(null)
   const sampleFoods = copy.samples.community.map((offer) => ({ ...offer, isSample: true }))
   const sampleDonorOffers = copy.samples.donor
   const foodOffers = isSupabaseConfigured ? remoteFood || [] : sampleFoods
@@ -382,7 +426,7 @@ function FoodPrototype({ copy, language, authState }) {
           : directoryFailed
             ? <div className="empty-state"><h3>{copy.data.loadErrorTitle}</h3><p>{copy.data.loadError}</p></div>
             : visibleOffers.length
-              ? <div className="food-grid">{visibleOffers.map((offer) => <FoodCard offer={offer} copy={copy} language={language} key={offer.id} />)}</div>
+              ? <div className="food-grid">{visibleOffers.map((offer) => <FoodCard offer={offer} copy={copy} language={language} key={offer.id} onRequest={() => setRecipientOffer(offer)} />)}</div>
               : <div className="empty-state"><h3>{copy.directory.emptyTitle}</h3><p>{copy.directory.emptyDescription}</p></div>}
       </section>
 
@@ -401,6 +445,7 @@ function FoodPrototype({ copy, language, authState }) {
         </div>
       </section>}
       {(!isSupabaseConfigured || !authState.user) && showForm && <OfferForm key={editingOffer?.id || 'new-offer'} copy={copy} offer={editingOffer} onClose={() => { setShowForm(false); setEditingOffer(null) }} onSave={saveOffer} />}
+      {recipientOffer && <RecipientRequestDialog offer={recipientOffer} copy={copy} onClose={() => setRecipientOffer(null)} />}
     </>
   )
 }

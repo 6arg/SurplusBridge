@@ -115,6 +115,7 @@ h1 span { display: block; color: var(--green); }
 .food-card-meta { display: flex; flex-direction: column; gap: 7px; padding-top: 12px; border-top: 1px solid #eff1ed; color: #758078; font-size: 10px; }
 .food-card-meta span { display: flex; align-items: center; gap: 6px; }.food-card-meta svg { color: #78917c; flex: 0 0 auto; }
 .food-card-charity { margin-top: 12px; color: #485d4d; font-size: 10px; font-weight: 700; }
+.food-request-button { width: 100%; min-height: 40px; margin-top: 14px; font-size: 10px; }
 .empty-state { padding: 45px 20px; border: 1px dashed #cfd8cd; border-radius: 8px; text-align: center; background: #f8f9f5; }
 .empty-state h3 { margin-bottom: 7px; font-size: 17px; }.empty-state p { margin: 0; color: #788079; font-size: 12px; }
 .workspace-section { padding-block: 75px 95px; }
@@ -144,6 +145,7 @@ h1 span { display: block; color: var(--green); }
 .form-field input, .form-field select, .form-field textarea { width: 100%; font-size: 12px; font-weight: 400; }.form-field textarea { min-height: 72px; padding-block: 9px; resize: vertical; }.image-field { align-items: flex-start; }.image-picker { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 12px; border: 1px solid #dce3da; border-radius: 6px; color: #477353; cursor: pointer; font-size: 11px; }.image-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .image-preview { display: flex; align-items: center; gap: 12px; margin-top: 5px; }.image-preview img { width: 90px; height: 72px; border-radius: 6px; object-fit: cover; }.form-error { margin: 0; color: #aa5c4d; font-size: 11px; font-weight: 500; }.form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 3px; padding-top: 15px; border-top: 1px solid #edf0ea; }
 .auth-dialog { width: min(460px, 100%); }.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 16px; padding: 4px; border-radius: 7px; background: #f0f2ec; }.auth-tabs button { min-height: 36px; border: 0; border-radius: 5px; color: #66746a; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; }.auth-tabs button.active { color: #315e41; background: #fff; box-shadow: 0 1px 3px #17281b1a; }.auth-notice, .auth-success { margin: 0 0 15px; padding: 11px 12px; border-radius: 6px; color: #64735f; background: #f1f4eb; font-size: 11px; line-height: 1.65; }.auth-success { color: #37694a; background: #edf5ed; }.auth-form { grid-template-columns: 1fr; gap: 12px; }.auth-form .form-field-wide { grid-column: 1; }.auth-submit { width: 100%; justify-content: center; margin-top: 6px; }.auth-submit:disabled { opacity: .55; cursor: not-allowed; }
+.recipient-intro { margin: -5px 0 18px; color: #718078; font-size: 12px; line-height: 1.7; }.recipient-intro strong { display: block; margin-top: 7px; color: var(--ink); font-size: 13px; }.recipient-success { display: grid; gap: 15px; }.recipient-success p { margin: 0; padding: 12px; border-radius: 6px; color: #37694a; background: #edf5ed; font-size: 12px; line-height: 1.7; }.recipient-success .button { justify-self: end; }
 :root[data-theme='dark'] .directory-heading > div > p:last-child, :root[data-theme='dark'] .workspace-heading > div > p:last-child { color: #b7c2b9; }
 :root[data-theme='dark'] .search-field, :root[data-theme='dark'] .category-field select, :root[data-theme='dark'] .form-field input, :root[data-theme='dark'] .form-field select, :root[data-theme='dark'] .form-field textarea, :root[data-theme='dark'] .food-card, :root[data-theme='dark'] .workspace-offers { border-color: #3a493e; color: var(--ink); background: #18231b; }
 :root[data-theme='dark'] .food-card-description, :root[data-theme='dark'] .food-card-meta, :root[data-theme='dark'] .workspace-offer-main > p, :root[data-theme='dark'] .result-count { color: #b3beb5; }
@@ -166,6 +168,8 @@ h1 span { display: block; color: var(--green); }
 :root[data-theme='dark'] .auth-tabs button { color: #b9c8bb; }
 :root[data-theme='dark'] .auth-tabs button.active { color: #deebdf; background: #2b3c30; }
 :root[data-theme='dark'] .auth-success { color: #b7d9be; background: #1c3624; }
+:root[data-theme='dark'] .recipient-intro { color: #b7c2b9; }
+:root[data-theme='dark'] .recipient-success p { color: #b7d9be; background: #1c3624; }
 
 :root[data-theme='dark'] body, :root[data-theme='dark'] .site-shell { color: #eaf0e8; background: #101711; }
 :root[data-theme='dark'] .site-header { background: #121b15; border-color: #2a382e; }
