@@ -1,16 +1,28 @@
-# React + Vite
+# SurplusBridge
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SurplusBridge coordinates surplus food offers between food providers and local charities, then helps charities share received food with their communities.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm install
+npm run dev
+```
 
-## React Compiler
+The food directory and offer workspace have a local preview mode. Preview records are saved in the current browser and are not shared between devices.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Connect Supabase Auth
 
-## Expanding the Oxlint configuration
+1. Create a Supabase project.
+2. Copy `.env.example` to `.env.local`.
+3. Set `VITE_SUPABASE_URL` to the project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to its publishable (or legacy anon) key.
+4. Restart the Vite development server.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The frontend uses only the publishable/anon key and Supabase row-level security. Never add a `service_role` key to a `VITE_` variable or frontend file. Run the database setup in `supabase/schema.sql` before using profile and food data; the schema is added in the database phase.
+
+## Project checks
+
+```powershell
+npm run lint
+npm run build
+```

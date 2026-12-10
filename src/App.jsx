@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { ArrowDown, ArrowUpRight, HandHeart, Leaf, MapPin, Moon, PackageCheck, Sun, Utensils, UsersRound } from 'lucide-react'
 import { translations } from './lib/translations.js'
 import FoodPrototype from './FoodPrototype.jsx'
+import AuthDialog from './AuthDialog.jsx'
+import { fetchProfile, isSupabaseConfigured, logoutAccount, supabase } from './lib/supabase.js'
 import './App.css'
 
 const stepIcons = [Utensils, HandHeart, UsersRound]
@@ -26,7 +28,46 @@ function App() {
     return Object.hasOwn(translations, savedLanguage) ? savedLanguage : 'en'
   })
   const [theme, setTheme] = useState(() => window.localStorage.getItem('surplusbridge-theme') === 'dark' ? 'dark' : 'light')
+  const [authState, setAuthState] = useState(() => ({ loading: isSupabaseConfigured, user: null, profile: null }))
+  const [showAuthDialog, setShowAuthDialog] = useState(false)
   const copy = translations[language]
+
+  useEffect(() => {
+    if (!supabase) return undefined
+    let active = true
+
+    async function syncSession(session) {
+      if (!session) {
+        if (active) setAuthState({ loading: false, user: null, profile: null })
+        return
+      }
+      const metadataProfile = session.user.user_metadata || {}
+      if (active) setAuthState({ loading: false, user: session.user, profile: metadataProfile })
+      try {
+        const { profile, error } = await fetchProfile(session.user.id)
+        if (error) console.warn('The account profile is not available yet:', error.message)
+        if (active && profile) setAuthState({ loading: false, user: session.user, profile })
+      } catch (error) {
+        console.warn('Could not load the account profile:', error)
+      }
+    }
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error('Could not restore the Supabase session:', error)
+        if (active) setAuthState({ loading: false, user: null, profile: null })
+        return
+      }
+      void syncSession(data.session)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => { void syncSession(session) }, 0)
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
 
   function changeLanguage(event) {
     const nextLanguage = event.target.value
@@ -38,6 +79,15 @@ function App() {
     const nextTheme = theme === 'light' ? 'dark' : 'light'
     window.localStorage.setItem('surplusbridge-theme', nextTheme)
     setTheme(nextTheme)
+  }
+
+  async function signOut() {
+    try {
+      const { error } = await logoutAccount()
+      if (error) throw error
+    } catch (error) {
+      console.error('Could not sign out:', error)
+    }
   }
 
   useEffect(() => {
@@ -78,6 +128,9 @@ function App() {
             <a href="#food-directory">{copy.nav.community}</a>
           </nav>
           <a className="header-cta" href="#preview-workspace">{copy.nav.join}<ArrowUpRight size={16} aria-hidden="true" /></a>
+          <button className="account-cta" type="button" onClick={authState.user ? signOut : () => setShowAuthDialog(true)} disabled={authState.loading}>
+            {authState.loading ? copy.auth.working : authState.user ? copy.auth.signOut : copy.auth.openLabel}
+          </button>
           <div className="appearance-controls">
             <label className="sr-only" htmlFor="language-select">{copy.controls.languageLabel}</label>
             <select id="language-select" value={language} onChange={changeLanguage} aria-label={copy.controls.languageLabel}>
@@ -166,6 +219,7 @@ function App() {
         <div className="footer-main"><Brand footer brandLabel={copy.brand} /><p>{copy.footer.tagline}</p><a href="#home" className="back-top">{copy.footer.top}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
         <div className="footer-bottom"><span>© {copy.brand}</span><span>{copy.footer.note}</span></div>
       </footer>
+      {showAuthDialog && <AuthDialog copy={copy} onClose={() => setShowAuthDialog(false)} />}
     </div>
   )
 }

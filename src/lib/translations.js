@@ -2,6 +2,15 @@ export const translations = {
   en: {
     brand: 'SurplusBridge',
     navLabel: 'Main navigation',
+    auth: {
+      openLabel: 'Log in', signOut: 'Log out', login: 'Log in', signup: 'Create account', authMode: 'Account access',
+      loginTitle: 'Welcome back', signupTitle: 'Create your organization account', close: 'Close account dialog',
+      role: 'Account type', donor: 'Food provider', charity: 'Charity', orgName: 'Organization name', location: 'Organization location',
+      email: 'Email address', password: 'Password', createAccount: 'Create account', working: 'Please wait…',
+      confirmEmail: 'Check your email to confirm your account, then log in.', invalidCredentials: 'That email and password do not match.',
+      emailAlreadyUsed: 'An account already uses this email address.', genericError: 'We could not complete that request. Check your details and try again.',
+      notConfigured: 'Supabase is not connected yet. Add the project URL and publishable key to .env.local to enable account access.'
+    },
     controls: { languageLabel: 'Choose language', themeLabel: 'Switch color theme', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
     nav: { how: 'How it works', why: 'Why we exist', community: 'Browse food', join: 'Preview workspace' },
     hero: {
@@ -79,6 +88,15 @@ export const translations = {
   ar: {
     brand: 'SurplusBridge',
     navLabel: 'التنقل الرئيسي',
+    auth: {
+      openLabel: 'تسجيل الدخول', signOut: 'تسجيل الخروج', login: 'تسجيل الدخول', signup: 'إنشاء حساب', authMode: 'الوصول إلى الحساب',
+      loginTitle: 'مرحبًا بعودتك', signupTitle: 'أنشئ حساب الجهة', close: 'إغلاق نافذة الحساب',
+      role: 'نوع الحساب', donor: 'جهة مقدمة للطعام', charity: 'جمعية خيرية', orgName: 'اسم الجهة', location: 'موقع الجهة',
+      email: 'البريد الإلكتروني', password: 'كلمة المرور', createAccount: 'إنشاء الحساب', working: 'يرجى الانتظار…',
+      confirmEmail: 'تحقق من بريدك لتأكيد الحساب، ثم سجّل الدخول.', invalidCredentials: 'البريد الإلكتروني وكلمة المرور غير متطابقين.',
+      emailAlreadyUsed: 'يوجد حساب مسجل بهذا البريد الإلكتروني.', genericError: 'تعذر إكمال الطلب. تحقق من البيانات وحاول مجددًا.',
+      notConfigured: 'لم يتم ربط Supabase بعد. أضف رابط المشروع والمفتاح القابل للنشر إلى .env.local لتفعيل الحسابات.'
+    },
     controls: { languageLabel: 'اختر اللغة', themeLabel: 'تبديل المظهر', languages: { en: 'الإنجليزية', ar: 'العربية', fr: 'الفرنسية' } },
     nav: { how: 'كيف تعمل المنصة', why: 'لماذا وُجدنا', community: 'تصفح الطعام', join: 'مساحة المعاينة' },
     hero: {
@@ -156,6 +174,15 @@ export const translations = {
   fr: {
     brand: 'SurplusBridge',
     navLabel: 'Navigation principale',
+    auth: {
+      openLabel: 'Connexion', signOut: 'Déconnexion', login: 'Connexion', signup: 'Créer un compte', authMode: 'Accès au compte',
+      loginTitle: 'Heureux de vous retrouver', signupTitle: 'Créer le compte de votre organisation', close: 'Fermer la fenêtre du compte',
+      role: 'Type de compte', donor: 'Fournisseur alimentaire', charity: 'Association', orgName: 'Nom de l’organisation', location: 'Lieu de l’organisation',
+      email: 'Adresse e-mail', password: 'Mot de passe', createAccount: 'Créer le compte', working: 'Veuillez patienter…',
+      confirmEmail: 'Consultez votre e-mail pour confirmer le compte, puis connectez-vous.', invalidCredentials: 'Cette adresse e-mail et ce mot de passe ne correspondent pas.',
+      emailAlreadyUsed: 'Un compte utilise déjà cette adresse e-mail.', genericError: 'Impossible de traiter la demande. Vérifiez vos informations et réessayez.',
+      notConfigured: 'Supabase n’est pas encore connecté. Ajoutez l’URL du projet et la clé publiable dans .env.local pour activer les comptes.'
+    },
     controls: { languageLabel: 'Choisir la langue', themeLabel: 'Changer le thème', languages: { en: 'English', ar: 'العربية', fr: 'Français' } },
     nav: { how: 'Comment ça marche', why: 'Notre raison d’être', community: 'Voir les aliments', join: 'Espace aperçu' },
     hero: {
